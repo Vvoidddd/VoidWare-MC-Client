@@ -14,8 +14,8 @@ public abstract class Module {
     private final boolean localOnly;
     private final List<Setting<?>> settings = new ArrayList<>();
     private final KeybindSetting keybind = new KeybindSetting("keybind", "Keybind", -1);
-    private boolean enabled;
-    private boolean active;
+    private volatile boolean enabled;
+    private volatile boolean active;
 
     protected Module(String id, String name, String description, Category category, boolean localOnly) {
         if (id == null || !id.matches("[a-z][a-z0-9_]*")) throw new IllegalArgumentException("Invalid module id");

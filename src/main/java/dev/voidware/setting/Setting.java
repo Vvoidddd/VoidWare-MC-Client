@@ -8,7 +8,7 @@ public abstract class Setting<T> {
     private final String id;
     private final String name;
     private final T defaultValue;
-    private T value;
+    private volatile T value;
 
     protected Setting(String id, String name, T defaultValue) {
         if (id == null || !id.matches("[a-z][a-z0-9_]*")) throw new IllegalArgumentException("Invalid setting id");

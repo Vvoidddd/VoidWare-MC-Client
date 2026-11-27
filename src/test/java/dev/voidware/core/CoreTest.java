@@ -11,6 +11,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CoreTest {
+    private static final String TRAVEL = "travel";
     @TempDir Path temporary;
     static final class Probe extends Module {
         final NumberSetting speed = setting(new NumberSetting("speed", "Speed", 1, 0, 5));
@@ -83,15 +84,18 @@ class CoreTest {
     @Test void profilesRoundTripRecoveryAndBackups() throws Exception {
         ModuleManager manager = new ModuleManager(); Probe module = new Probe(); manager.register(module);
         ConfigManager config = new ConfigManager(temporary, manager);
-        module.setEnabled(true); module.speed.set(4.0); module.keybind().set(65); config.save("travel");
-        module.setEnabled(false); module.speed.set(2.0); config.load("travel");
+        module.setEnabled(true); module.speed.set(4.0); module.keybind().set(65); config.save(TRAVEL);
+        module.setEnabled(false); module.speed.set(2.0); config.load(TRAVEL);
         assertTrue(module.enabled()); assertEquals(4.0, module.speed.get()); assertEquals(65, module.keybind().get());
-        config.save("travel"); assertTrue(Files.exists(temporary.resolve("travel.json.bak")));
-        Path exported = temporary.resolve("export.json"); config.exportProfile("travel", exported);
+        module.speed.set(2.0); config.save(TRAVEL);
+        assertTrue(Files.exists(temporary.resolve("travel.json.bak")));
+        String backup = Files.readString(temporary.resolve("travel.json.bak"));
+        config.save(TRAVEL); assertEquals(backup, Files.readString(temporary.resolve("travel.json.bak")));
+        Path exported = temporary.resolve("export.json"); config.exportProfile(TRAVEL, exported);
         config.importProfile(exported, "copy"); assertTrue(config.profiles().contains("copy"));
-        config.bindWorld("world/with spaces", "travel"); assertEquals("travel", config.profileForWorld("world/with spaces"));
-        config.loadForWorld("world/with spaces"); assertEquals("travel", config.currentProfile());
-        Files.writeString(temporary.resolve("travel.json"), "{bad json"); config.load("travel");
+        config.bindWorld("world/with spaces", TRAVEL); assertEquals(TRAVEL, config.profileForWorld("world/with spaces"));
+        config.loadForWorld("world/with spaces"); assertEquals(TRAVEL, config.currentProfile());
+        Files.writeString(temporary.resolve("travel.json"), "{bad json"); config.load(TRAVEL);
         assertFalse(module.enabled()); assertEquals(1.0, module.speed.get());
         try (var files = Files.list(temporary)) { assertTrue(files.anyMatch(path -> path.getFileName().toString().startsWith("travel.json.invalid-"))); }
     }
@@ -102,6 +106,9 @@ class CoreTest {
         assertThrows(IllegalArgumentException.class, () -> config.save("../escape"));
         assertThrows(IllegalArgumentException.class, () -> config.save("CON"));
         assertThrows(IllegalArgumentException.class, () -> config.save("worlds"));
+        assertThrows(IllegalArgumentException.class, () -> config.save("hud"));
+        Files.writeString(temporary.resolve("hud.json"), "{}");
+        assertFalse(config.profiles().contains("hud"));
         Path hostile = temporary.resolve("hostile.txt");
         Files.writeString(hostile, "[".repeat(40) + "]".repeat(40));
         assertThrows(IllegalArgumentException.class, () -> config.importProfile(hostile, "unsafe"));
@@ -113,5 +120,16 @@ class CoreTest {
         Files.writeString(hostile, document);
         assertThrows(IllegalArgumentException.class, () -> config.importProfile(hostile, "safe"));
         config.load("safe"); assertEquals(3.0, module.speed.get());
+    }
+
+    @Test void cleanupFailureDoesNotInterruptOtherModules() {
+        ModuleManager manager = new ModuleManager();
+        Module failing = new Module("failing", "Failing", "Test", Category.MOVEMENT, true) {
+            @Override protected void onDisable() { throw new IllegalStateException("Cleanup failed"); }
+        };
+        Probe probe = new Probe(); manager.register(failing); manager.register(probe);
+        failing.setEnabled(true); probe.setEnabled(true); manager.tick(new WorldContext(true, true));
+        manager.tick(new WorldContext(false, false));
+        assertFalse(failing.active()); assertFalse(failing.enabled()); assertFalse(probe.active()); assertEquals(1, probe.stops);
     }
 }

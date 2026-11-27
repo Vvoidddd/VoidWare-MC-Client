@@ -26,6 +26,10 @@ import org.slf4j.LoggerFactory;
 public final class ConfigManager {
     private static final Logger LOGGER = LoggerFactory.getLogger(ConfigManager.class);
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().setStrictness(Strictness.STRICT).create();
+    private static final String VERSION = "version";
+    private static final String MODULES = "modules";
+    private static final String ENABLED = "enabled";
+    private static final String SETTINGS = "settings";
     private static final int MAX_BYTES = 1_048_576;
     private final Path root;
     private final ModuleManager manager;
@@ -62,7 +66,8 @@ public final class ConfigManager {
         try (var files = Files.list(root)) {
             return files.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
                     .map(path -> path.getFileName().toString())
-                    .filter(name -> name.matches("[A-Za-z0-9_-]{1,48}\\.json") && !name.equals("worlds.json"))
+                    .filter(name -> name.matches("[A-Za-z0-9_-]{1,48}\\.json")
+                            && !name.equalsIgnoreCase("worlds.json") && !name.equalsIgnoreCase("hud.json"))
                     .map(name -> name.substring(0, name.length() - 5)).sorted().toList();
         }
     }
@@ -126,7 +131,7 @@ public final class ConfigManager {
     }
 
     private Path profilePath(String name) throws IOException {
-        if (name == null || !name.matches("[A-Za-z0-9_-]{1,48}") || name.equalsIgnoreCase("worlds")
+        if (name == null || !name.matches("[A-Za-z0-9_-]{1,48}") || name.equalsIgnoreCase("worlds") || name.equalsIgnoreCase("hud")
                 || name.matches("(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])")) {
             throw new IllegalArgumentException("Invalid profile name");
         }
@@ -134,37 +139,37 @@ public final class ConfigManager {
     }
 
     private JsonObject snapshot() {
-        JsonObject document = new JsonObject(); document.addProperty("version", 1);
-        JsonObject modules = new JsonObject(); document.add("modules", modules);
+        JsonObject document = new JsonObject(); document.addProperty(VERSION, 1);
+        JsonObject modules = new JsonObject(); document.add(MODULES, modules);
         for (Module module : manager.modules()) {
             JsonObject state = new JsonObject(); modules.add(module.id(), state);
-            state.addProperty("enabled", module.enabled()); state.add("keybind", module.keybind().toJson());
-            JsonObject settings = new JsonObject(); state.add("settings", settings);
+            state.addProperty(ENABLED, module.enabled()); state.add("keybind", module.keybind().toJson());
+            JsonObject settings = new JsonObject(); state.add(SETTINGS, settings);
             for (Setting<?> setting : module.settings()) settings.add(setting.id(), setting.toJson());
         }
         return document;
     }
 
     private void validate(JsonObject document) {
-        if (!document.has("version") || !document.get("version").isJsonPrimitive()
-                || !document.get("version").getAsJsonPrimitive().isNumber()
-                || document.get("version").getAsBigDecimal().compareTo(java.math.BigDecimal.ONE) != 0
-                || !document.has("modules") || !document.get("modules").isJsonObject()) {
+        if (!document.has(VERSION) || !document.get(VERSION).isJsonPrimitive()
+                || !document.get(VERSION).getAsJsonPrimitive().isNumber()
+                || document.get(VERSION).getAsBigDecimal().compareTo(java.math.BigDecimal.ONE) != 0
+                || !document.has(MODULES) || !document.get(MODULES).isJsonObject()) {
             throw new IllegalArgumentException("Unsupported configuration schema");
         }
-        JsonObject modules = document.getAsJsonObject("modules");
+        JsonObject modules = document.getAsJsonObject(MODULES);
         for (var entry : modules.entrySet()) {
             if (!entry.getValue().isJsonObject()) throw new IllegalArgumentException("Invalid module state");
             JsonObject state = entry.getValue().getAsJsonObject();
-            if (!state.has("enabled") || !state.get("enabled").isJsonPrimitive()
-                    || !state.get("enabled").getAsJsonPrimitive().isBoolean()
-                    || !state.has("settings") || !state.get("settings").isJsonObject()) {
+            if (!state.has(ENABLED) || !state.get(ENABLED).isJsonPrimitive()
+                    || !state.get(ENABLED).getAsJsonPrimitive().isBoolean()
+                    || !state.has(SETTINGS) || !state.get(SETTINGS).isJsonObject()) {
                 throw new IllegalArgumentException("Invalid module state");
             }
             Module module = manager.get(entry.getKey());
             if (module == null) continue; // Unknown modules may belong to a newer installation.
             module.keybind().decode(state.get("keybind"));
-            JsonObject settings = state.getAsJsonObject("settings");
+            JsonObject settings = state.getAsJsonObject(SETTINGS);
             for (Setting<?> setting : module.settings()) if (settings.has(setting.id())) setting.decode(settings.get(setting.id()));
         }
     }
@@ -178,13 +183,13 @@ public final class ConfigManager {
     }
 
     private void apply(JsonObject document) {
-        JsonObject modules = document.getAsJsonObject("modules");
+        JsonObject modules = document.getAsJsonObject(MODULES);
         for (Module module : manager.modules()) {
             if (!modules.has(module.id())) continue;
             JsonObject state = modules.getAsJsonObject(module.id());
-            module.setEnabled(state.get("enabled").getAsBoolean());
+            module.setEnabled(state.get(ENABLED).getAsBoolean());
             module.keybind().fromJson(state.get("keybind"));
-            JsonObject settings = state.getAsJsonObject("settings");
+            JsonObject settings = state.getAsJsonObject(SETTINGS);
             for (Setting<?> setting : module.settings()) if (settings.has(setting.id())) setting.fromJson(settings.get(setting.id()));
         }
     }
@@ -232,6 +237,9 @@ public final class ConfigManager {
         byte[] bytes = GSON.toJson(document).getBytes(StandardCharsets.UTF_8);
         if (bytes.length > MAX_BYTES) throw new IOException("Configuration exceeds 1 MiB");
         if (Files.exists(path, LinkOption.NOFOLLOW_LINKS)) {
+            try (InputStream stream = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS)) {
+                if (java.util.Arrays.equals(bytes, stream.readNBytes(MAX_BYTES + 1))) return;
+            }
             Path backup = path.resolveSibling(path.getFileName() + ".bak"); rejectSymlinks(backup);
             Files.copy(path, backup, StandardCopyOption.REPLACE_EXISTING, LinkOption.NOFOLLOW_LINKS);
         }
