@@ -1,4 +1,4 @@
-param([string]$OutputFile, [string[]]$SearchRoots)
+param([string]$OutputFile, [string[]]$SearchRoots, [string]$NameForDirectory)
 $ErrorActionPreference = 'Stop'
 
 function Get-MinecraftDirectories {
@@ -44,5 +44,21 @@ function Get-MinecraftDirectories {
 }
 
 if ($OutputFile) {
-    [IO.File]::WriteAllLines($OutputFile, [string[]]@(Get-MinecraftDirectories -Roots $SearchRoots), [Text.UTF8Encoding]::new($true))
+    $lines = @()
+    if ($NameForDirectory) {
+        $displayName = 'VoidWare 1.21.11'
+        foreach ($file in @('launcher_profiles.json','launcher_profiles_microsoft_store.json')) {
+            try {
+                $path = Join-Path $NameForDirectory $file
+                if (-not (Test-Path -LiteralPath $path) -or (Get-Item -LiteralPath $path).Length -gt 16MB) { continue }
+                $data = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+                $entry = $data.profiles.PSObject.Properties['voidware-1.21.11']
+                if ($entry -and $entry.Value.name -is [string] -and $entry.Value.name.Trim().Length -gt 0 -and $entry.Value.name.Length -le 48 -and $entry.Value.name -notmatch '[\x00-\x1f"<>|\\]') {
+                    $displayName = $entry.Value.name; break
+                }
+            } catch { }
+        }
+        $lines = @($displayName)
+    } else { $lines = @(Get-MinecraftDirectories -Roots $SearchRoots) }
+    [IO.File]::WriteAllLines($OutputFile, [string[]]$lines, [Text.UTF8Encoding]::new($true))
 }

@@ -7,7 +7,7 @@ AppName=VoidWare
 AppVersion=0.1.0
 AppVerName=VoidWare for Minecraft 1.21.11
 AppPublisher=VoidWare
-DefaultDirName={userappdata}\.minecraft
+DefaultDirName={code:DefaultMinecraftDirectory}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 Uninstallable=no
@@ -37,7 +37,7 @@ Source: "{#BundleDir}\*"; DestDir: "{tmp}\VoidWarePayload"; Flags: recursesubdir
 [Messages]
 WelcomeLabel1=Your world. Your way.
 WelcomeLabel2=Welcome to VoidWare.%n%nSetup finds Minecraft and adds a dedicated VoidWare installation with its own icon, Fabric Loader, Fabric API, and Mod Menu.%n%nYour existing worlds and installations stay separate.%n%nClose Minecraft Launcher before continuing. An Internet connection is required.
-SelectDirLabel3=We look for Minecraft automatically. Confirm the launcher data folder below, or use Browse for a custom location. VoidWare will have its own game directory inside it.
+SelectDirLabel3=Confirm your Minecraft folder, or Browse to a custom location. VoidWare gets its own game directory inside it.
 FinishedLabel=VoidWare is ready.%n%nOpen Minecraft Launcher, select your new VoidWare installation, and press Play. If the launcher is not installed yet, install the official Minecraft Launcher and sign in with your Java Edition account.%n%nRight Shift opens or closes your menu. Escape goes back.
 
 [Code]
@@ -45,6 +45,33 @@ var
   NamePage: TInputQueryWizardPage;
   DetectionLabel: TNewStaticText;
   DetectedLocations: TNewComboBox;
+  NameLocation: String;
+
+function DefaultMinecraftDirectory(Param: String): String;
+begin
+  { Match Fabric's APPDATA lookup, including redirected environments. }
+  Result := GetEnv('APPDATA');
+  if Result = '' then Result := ExpandConstant('{userappdata}');
+  Result := AddBackslash(Result) + '.minecraft';
+end;
+
+procedure PrefillInstallationName;
+var
+  Arguments, OutputPath: String;
+  Names: TArrayOfString;
+  ResultCode: Integer;
+begin
+  if ExpandConstant('{param:PROFILENAME|}') <> '' then Exit;
+  if NameLocation = WizardDirValue then Exit;
+  NameLocation := WizardDirValue;
+  NamePage.Values[0] := 'VoidWare 1.21.11';
+  OutputPath := ExpandConstant('{tmp}\voidware-profile-name.txt');
+  Arguments := '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\Detect.ps1') +
+    '" -NameForDirectory "' + WizardDirValue + '" -OutputFile "' + OutputPath + '"';
+  if Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), Arguments, '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    if (ResultCode = 0) and LoadStringsFromFile(OutputPath, Names) then
+      if GetArrayLength(Names) > 0 then NamePage.Values[0] := Names[0];
+end;
 
 procedure SelectDetectedLocation(Sender: TObject);
 begin
@@ -94,6 +121,7 @@ begin
         end;
       end;
   if RequestedDir <> '' then WizardForm.DirEdit.Text := RequestedDir;
+  PrefillInstallationName;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -102,6 +130,7 @@ var
   I: Integer;
 begin
   Result := True;
+  if CurPageID = wpSelectDir then PrefillInstallationName;
   if CurPageID = NamePage.ID then begin
     Name := Trim(NamePage.Values[0]);
     Result := (Length(Name) > 0) and (Length(Name) <= 48);
@@ -139,9 +168,14 @@ begin
         if GetArrayLength(ErrorLines) > 0 then RaiseException('VoidWare could not finish: ' + ErrorLines[0]);
       RaiseException('Installation failed. Close Minecraft Launcher and check your Internet connection. Backups and Fabric logs are inside the chosen folder: voidware\installer-backups.');
     end;
+  end;
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if CurPageID = wpFinished then
     WizardForm.FinishedLabel.Caption := 'Installed: ' + NamePage.Values[0] + #13#10#13#10 +
       'Open Minecraft Launcher, select this name beside the VoidWare icon, and press Play.' + #13#10#13#10 +
       'Right Shift opens or closes your menu. Escape goes back.' + #13#10#13#10 +
       'Your game files: ' + ExpandConstant('{app}\voidware');
-  end;
 end;

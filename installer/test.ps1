@@ -39,6 +39,10 @@ $installed | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $profile -Enco
 $again = Get-Content -LiteralPath $profile -Raw | ConvertFrom-Json
 if (@($again.profiles.PSObject.Properties).Count -ne 2) { throw 'Reinstall duplicated or removed profiles.' }
 if ($again.profiles.'voidware-1.21.11'.name -ne 'VoidWare - My World' -or $again.profiles.'voidware-1.21.11'.javaArgs -ne '-Xmx4G') { throw 'Reinstall lost custom profile options.' }
+$process = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR="' + $minecraft + '"')) -WindowStyle Hidden -Wait -PassThru
+if ($process.ExitCode -ne 0) { throw 'Executable reinstall failed.' }
+$again = Get-Content -LiteralPath $profile -Raw | ConvertFrom-Json
+if ($again.profiles.'voidware-1.21.11'.name -ne 'VoidWare - My World' -or $again.profiles.'voidware-1.21.11'.javaArgs -ne '-Xmx4G' -or @($again.profiles.PSObject.Properties).Count -ne 2) { throw 'Executable reinstall reset custom settings or duplicated profiles.' }
 # Corrupt payload must fail before modifying the destination. Restore payload even on failure.
 $jar = Join-Path $bundle 'voidware.jar'
 $bytes = [IO.File]::ReadAllBytes($jar)
