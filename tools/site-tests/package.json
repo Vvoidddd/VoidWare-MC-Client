@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test menu.test.mjs" },
+  "devDependencies": { "jsdom": "27.0.1" }
+}

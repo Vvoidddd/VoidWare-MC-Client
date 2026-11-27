@@ -17,6 +17,11 @@ Download `VoidWare-Setup-windows-x64.exe` directly from the
 No GitHub sign-in is required. The site includes a SHA-256 checksum and links to the
 exact source commit and build checks for that download.
 
+[Try the interactive menu](https://vvoidddd.github.io/VoidWare-MC-Client/#menu-demo)
+before installing: browse all 31 modules, change settings, arrange HUD widgets, and
+save demo profiles in your browser. This previews the interface; it does not run
+Minecraft or change your installed client.
+
 Each push to `main` runs both platform builds, Minecraft integration checks, the
 dependency regression gate, and the actual Windows installer test before publishing
 the site and installer together to GitHub Pages. CI artifacts are also available as

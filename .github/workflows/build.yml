@@ -23,6 +23,14 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test interactive website menu
+        working-directory: tools/site-tests
+        run: |
+          npm ci --ignore-scripts
+          npm test
       - name: Build, test, and analyze
         shell: bash
         run: bash ./gradlew build dependencyInventory --no-daemon

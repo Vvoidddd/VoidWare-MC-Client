@@ -20,6 +20,13 @@ Milestones: build and settings/module/configuration tests; offline gameplay modu
 ClickGUI and HUD; integration/security review; real Minecraft verification; distribution.
 Compilation and unit tests do not establish in-game correctness.
 
+The website menu preview is buildless JavaScript in `site/menu.mjs`. Its catalog in
+`site/menu-data.mjs` mirrors the Java modules. To run its DOM interaction and catalog
+checks, use Node 24: `cd tools/site-tests`, `npm ci --ignore-scripts`, then `npm test`.
+Both CI platforms run these checks. The DOM tests exercise controls and state;
+they do not replace visual browser checks. Demo profiles use a separate browser
+storage key and never modify Minecraft configuration.
+
 `./gradlew nullabilityCheck` runs Eclipse ECJ 3.46.100 with the editor's JSpecify
 annotation analysis and fails on warnings. It is also part of `check` / `build`, so
 both CI platforms enforce it. Reports are under `build/reports/nullability`.
