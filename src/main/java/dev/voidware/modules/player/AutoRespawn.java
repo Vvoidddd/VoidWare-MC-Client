@@ -11,9 +11,11 @@ public final class AutoRespawn extends Module {
     public AutoRespawn() { super("auto_respawn", "AutoRespawn", "Respawn after death in non-hardcore local worlds.", Category.PLAYER, true); }
     @Override public void tick() {
         var mc = Minecraft.getInstance();
-        if (!mc.player.isDeadOrDying() || mc.level.getLevelData().isHardcore()) { ticks = 0; return; }
+        var player = mc.player;
+        var level = mc.level;
+        if (player == null || level == null || !player.isDeadOrDying() || level.getLevelData().isHardcore()) { ticks = 0; return; }
         ticks++;
-        if (ticks >= delay.get()) { mc.player.respawn(); ticks = 0; }
+        if (ticks >= delay.get()) { player.respawn(); ticks = 0; }
     }
     @Override protected void onDisable() { ticks = 0; }
 }

@@ -15,12 +15,15 @@ public final class AutoClicker extends Module {
     public AutoClicker() { super("auto_clicker", "AutoClicker", "Repeat attacks on the pointed entity while Attack is held.", Category.COMBAT, true); }
     @Override public void tick() {
         if (dev.voidware.modules.movement.Freecam.camera() != null) return;
+        var player = mc.player;
+        var gameMode = mc.gameMode;
+        var target = mc.crosshairPickEntity;
         long now = System.nanoTime();
-        if (mc.screen != null || !mc.options.keyAttack.isDown() || mc.crosshairPickEntity == null
-                || mc.gameMode == null || now < nextAttack || mc.player.isUsingItem()) return;
-        if (cooldown.get() && mc.player.getAttackStrengthScale(0) < 1) return;
-        mc.gameMode.attack(mc.player, mc.crosshairPickEntity);
-        mc.player.swing(InteractionHand.MAIN_HAND);
+        if (player == null || gameMode == null || target == null || mc.screen != null
+                || !mc.options.keyAttack.isDown() || now < nextAttack || player.isUsingItem()) return;
+        if (cooldown.get() && player.getAttackStrengthScale(0) < 1) return;
+        gameMode.attack(player, target);
+        player.swing(InteractionHand.MAIN_HAND);
         nextAttack = now + 1_000_000_000L / cps.get();
     }
     @Override protected void onDisable() { nextAttack = 0; }

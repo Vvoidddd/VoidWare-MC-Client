@@ -10,8 +10,10 @@ public final class Jesus extends Module {
     public Jesus() { super("jesus", "Jesus", "Stay at the water surface. Hold Sneak to submerge; does not protect from lava.", Category.MOVEMENT, true); }
     @Override public void tick() {
         var player = mc.player;
+        var level = mc.level;
+        if (player == null || level == null) return;
         if (!player.isShiftKeyDown() && player.isInWater() && !player.isUnderWater()
-                && mc.level.getFluidState(player.blockPosition()).is(FluidTags.WATER)) {
+                && level.getFluidState(player.blockPosition()).is(FluidTags.WATER)) {
             var velocity = player.getDeltaMovement();
             player.setDeltaMovement(velocity.x, Math.max(velocity.y, 0.08), velocity.z);
         }

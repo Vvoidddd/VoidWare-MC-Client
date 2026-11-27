@@ -9,8 +9,12 @@ public final class Sprint extends Module {
     public Sprint() { super("sprint", "Sprint", "Sprint while moving forward when hunger and terrain permit.", Category.MOVEMENT, true); }
     @Override public void tick() {
         if (dev.voidware.modules.combat.Criticals.running() && mc.options.keyAttack.isDown()) return;
-        if (mc.screen == null && mc.player.input.hasForwardImpulse() && !mc.player.isCrouching()
-                && !mc.player.horizontalCollision && mc.player.getFoodData().getFoodLevel() > 6) mc.player.setSprinting(true);
+        var player = mc.player;
+        if (player != null && mc.screen == null && player.input.hasForwardImpulse() && !player.isCrouching()
+                && !player.horizontalCollision && player.getFoodData().getFoodLevel() > 6) player.setSprinting(true);
     }
-    @Override protected void onDisable() { if (mc.player != null) mc.player.setSprinting(false); }
+    @Override protected void onDisable() {
+        var player = mc.player;
+        if (player != null) player.setSprinting(false);
+    }
 }

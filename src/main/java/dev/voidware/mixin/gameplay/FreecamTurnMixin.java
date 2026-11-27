@@ -12,8 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class FreecamTurnMixin {
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void voidware$turnCamera(double yaw, double pitch, CallbackInfo ci) {
-        if (Freecam.camera() != null && (Object) this == Minecraft.getInstance().player) {
-            Freecam.camera().turn(yaw, pitch);
+        var camera = Freecam.camera();
+        if (camera != null && (Object) this == Minecraft.getInstance().player) {
+            camera.turn(yaw, pitch);
             ci.cancel();
         }
     }

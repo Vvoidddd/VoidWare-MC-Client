@@ -6,27 +6,31 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /** Server-thread state, paired with cleanup on the same server even after disconnect. */
 public abstract class ServerModule extends Module {
     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(ServerModule.class);
     protected final Minecraft mc = Minecraft.getInstance();
-    private IntegratedServer server;
-    private UUID playerId;
+    private @Nullable IntegratedServer server;
+    private @Nullable UUID playerId;
 
     protected ServerModule(String id, String name, String description, Category category) {
         super(id, name, description, category, true);
     }
 
     @Override protected void onEnable() {
-        server = mc.getSingleplayerServer();
-        playerId = mc.player.getUUID();
+        var player = mc.player;
+        var currentServer = mc.getSingleplayerServer();
+        if (player == null || currentServer == null) throw new IllegalStateException("Server modules require a local world");
+        server = currentServer;
+        playerId = player.getUUID();
     }
 
     @Override public final void tick() {
         var targetServer = server;
         var targetId = playerId;
-        if (targetServer == null || targetServer != mc.getSingleplayerServer()) return;
+        if (targetServer == null || targetId == null || targetServer != mc.getSingleplayerServer()) return;
         targetServer.execute(() -> {
             var player = targetServer.getPlayerList().getPlayer(targetId);
             if (active() && targetServer == mc.getSingleplayerServer() && !targetServer.isPublished() && player != null) {
@@ -44,7 +48,7 @@ public abstract class ServerModule extends Module {
         var targetId = playerId;
         server = null;
         playerId = null;
-        if (targetServer != null) targetServer.execute(() -> {
+        if (targetServer != null && targetId != null) targetServer.execute(() -> {
             var player = targetServer.getPlayerList().getPlayer(targetId);
             if (player != null) {
                 try { restore(player); }

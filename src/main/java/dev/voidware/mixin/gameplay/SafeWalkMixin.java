@@ -16,14 +16,16 @@ public abstract class SafeWalkMixin {
     @Inject(method = "maybeBackOffFromEdge", at = @At("RETURN"), cancellable = true)
     private void voidware$clipEdge(Vec3 movement, MoverType type, CallbackInfoReturnable<Vec3> cir) {
         var mc = Minecraft.getInstance();
-        if ((Object) this != mc.player || !SafeWalk.running() || !LocalWorld.allowed(mc) || !mc.player.onGround()
+        var player = mc.player;
+        var level = mc.level;
+        if (player == null || level == null || (Object) this != player || !SafeWalk.running() || !LocalWorld.allowed(mc) || !player.onGround()
                 || type != MoverType.SELF) return;
         var result = cir.getReturnValue();
         double x = result.x;
         double z = result.z;
-        while (x != 0 && mc.level.noCollision(mc.player, mc.player.getBoundingBox().move(x, -0.6, 0))) x = trim(x);
-        while (z != 0 && mc.level.noCollision(mc.player, mc.player.getBoundingBox().move(0, -0.6, z))) z = trim(z);
-        while (x != 0 && z != 0 && mc.level.noCollision(mc.player, mc.player.getBoundingBox().move(x, -0.6, z))) {
+        while (x != 0 && level.noCollision(player, player.getBoundingBox().move(x, -0.6, 0))) x = trim(x);
+        while (z != 0 && level.noCollision(player, player.getBoundingBox().move(0, -0.6, z))) z = trim(z);
+        while (x != 0 && z != 0 && level.noCollision(player, player.getBoundingBox().move(x, -0.6, z))) {
             x = trim(x);
             z = trim(z);
         }

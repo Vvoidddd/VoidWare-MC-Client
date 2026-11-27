@@ -14,16 +14,18 @@ public final class Criticals extends Module {
     @Override public void tick() {
         if (dev.voidware.modules.movement.Freecam.camera() != null) return;
         var mc = Minecraft.getInstance();
-        if (mc.screen == null && mc.options.keyAttack.isDown() && mc.crosshairPickEntity != null
-                && mc.player.onGround() && !mc.player.isInWater() && !mc.player.isPassenger()) {
-            mc.player.setSprinting(false);
-            mc.player.jumpFromGround();
+        var player = mc.player;
+        var target = mc.crosshairPickEntity;
+        var gameMode = mc.gameMode;
+        if (player == null || target == null || mc.screen != null || !mc.options.keyAttack.isDown()) return;
+        if (player.onGround() && !player.isInWater() && !player.isPassenger()) {
+            player.setSprinting(false);
+            player.jumpFromGround();
         }
-        if (mc.screen == null && mc.options.keyAttack.isDown() && mc.crosshairPickEntity != null
-                && mc.gameMode != null && mc.player.fallDistance > 0 && mc.player.getDeltaMovement().y < 0
-                && mc.player.getAttackStrengthScale(0) >= 1) {
-            mc.gameMode.attack(mc.player, mc.crosshairPickEntity);
-            mc.player.swing(InteractionHand.MAIN_HAND);
+        if (gameMode != null && player.fallDistance > 0 && player.getDeltaMovement().y < 0
+                && player.getAttackStrengthScale(0) >= 1) {
+            gameMode.attack(player, target);
+            player.swing(InteractionHand.MAIN_HAND);
         }
     }
 }

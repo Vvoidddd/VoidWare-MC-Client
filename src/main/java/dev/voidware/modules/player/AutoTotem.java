@@ -12,11 +12,12 @@ public final class AutoTotem extends Module {
         if (dev.voidware.modules.movement.Freecam.camera() != null) return;
         var mc = Minecraft.getInstance();
         var player = mc.player;
-        if (mc.screen != null || mc.gameMode == null || player.containerMenu != player.inventoryMenu
+        var gameMode = mc.gameMode;
+        if (player == null || mc.screen != null || gameMode == null || player.containerMenu != player.inventoryMenu
                 || player.getOffhandItem().is(Items.TOTEM_OF_UNDYING) || player.isUsingItem()) return;
         for (int slot = 0; slot < 36; slot++) {
             if (player.getInventory().getItem(slot).is(Items.TOTEM_OF_UNDYING)) {
-                mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, InventorySlots.playerMenuSlot(slot),
+                gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, InventorySlots.playerMenuSlot(slot),
                         40, ClickType.SWAP, player);
                 return;
             }

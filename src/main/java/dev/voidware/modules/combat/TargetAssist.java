@@ -25,23 +25,26 @@ public final class TargetAssist extends Module {
         if (dev.voidware.modules.movement.Freecam.camera() != null) return;
         if (mc.screen != null || !mc.options.keyAttack.isDown()) return;
         var player = mc.player;
+        var level = mc.level;
+        if (player == null || level == null) return;
         Comparator<LivingEntity> comparator = order.get().equals("Lowest health")
                 ? Comparator.comparingDouble(LivingEntity::getHealth) : Comparator.comparingDouble(player::distanceToSqr);
-        var target = mc.level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range.get()),
+        var selected = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range.get()),
                 entity -> entity != player && !(entity instanceof Player) && entity.isAlive()
                         && (!hostile.get() || entity instanceof Monster) && player.hasLineOfSight(entity)
                         && player.distanceToSqr(entity) <= range.get() * range.get()
-                        && Math.abs(Mth.wrapDegrees(yaw(entity) - player.getYRot())) <= fov.get() / 2)
-                .stream().min(comparator).orElse(null);
-        if (target == null) return;
+                        && Math.abs(Mth.wrapDegrees(yaw(player, entity) - player.getYRot())) <= fov.get() / 2)
+                .stream().min(comparator);
+        if (selected.isEmpty()) return;
+        var target = selected.get();
         var delta = target.getEyePosition().subtract(player.getEyePosition());
         float pitch = (float) -Math.toDegrees(Math.atan2(delta.y, Math.sqrt(delta.x * delta.x + delta.z * delta.z)));
         float step = turn.get().floatValue();
-        player.setYRot(player.getYRot() + Mth.clamp(Mth.wrapDegrees(yaw(target) - player.getYRot()), -step, step));
+        player.setYRot(player.getYRot() + Mth.clamp(Mth.wrapDegrees(yaw(player, target) - player.getYRot()), -step, step));
         player.setXRot(player.getXRot() + Mth.clamp(pitch - player.getXRot(), -step, step));
     }
-    private float yaw(LivingEntity entity) {
-        var delta = entity.position().subtract(mc.player.position());
+    private static float yaw(Player player, LivingEntity entity) {
+        var delta = entity.position().subtract(player.position());
         return (float) Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90;
     }
 }

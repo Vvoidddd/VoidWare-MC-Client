@@ -14,8 +14,9 @@ public final class InventoryMove extends Module {
     public InventoryMove() { super("inventory_move", "InventoryMove", "Move in container screens, except creative search and focused text fields.", Category.PLAYER, true); }
     private KeyMapping[] keys() { return new KeyMapping[] { mc.options.keyUp, mc.options.keyDown, mc.options.keyLeft, mc.options.keyRight, mc.options.keyJump, mc.options.keySprint }; }
     @Override public void tick() {
-        if (mc.screen instanceof AbstractContainerScreen<?> && !(mc.screen instanceof CreativeModeInventoryScreen)
-                && !(mc.screen.getFocused() instanceof EditBox)) {
+        var screen = mc.screen;
+        if (screen instanceof AbstractContainerScreen<?> && !(screen instanceof CreativeModeInventoryScreen)
+                && !(screen.getFocused() instanceof EditBox)) {
             for (var key : keys()) key.setDown(PhysicalKeys.down(key));
             forced = true;
         } else if (forced) clear();
