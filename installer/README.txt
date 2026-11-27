@@ -5,12 +5,20 @@ Mod Menu 17.0.1 and its Text Placeholder API dependency.
 
 Requires Windows x64, the official Minecraft Launcher, a licensed Minecraft Java
 account, and Internet access for Fabric libraries and Minecraft downloads.
-Open Minecraft Launcher once and close both launcher and game before installing.
+Close both launcher and game before installing.
 The installer bundles Java 21 for setup; no system Java installation is required.
 Minecraft Launcher manages the game's own Java runtime.
 
-Select the launcher's .minecraft folder. Setup creates a separate game directory
-at .minecraft/voidware and a "VoidWare 1.21.11" launcher installation. Existing
+Setup detects standard Minecraft data folders and launcher shortcuts that specify
+a custom --workDir. Confirm the detected location, choose another detected folder,
+or Browse if you use a different location. Both desktop and Microsoft Store
+versions of the official launcher are supported. If no profile files exist yet,
+setup initializes them; you still need the official launcher and a Java account.
+
+Setup creates a separate game directory at .minecraft/voidware and a launcher
+installation named "VoidWare 1.21.11" with a custom purple VoidWare icon. You can
+choose another display name during setup. Reinstalling updates the same profile
+and retains custom launcher options such as memory arguments. Existing
 profiles, mods and worlds outside this directory are preserved. Managed files
 are backed up before replacement; failed installation restores those files.
 Downloaded Fabric version/library files can remain after a failed attempt.

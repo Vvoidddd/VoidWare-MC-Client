@@ -45,9 +45,8 @@ jobs:
           name: installer-diagnostics
           path: |
             build/reports/
-            build/installer/test-launcher-*/voidware/installer-backups/**/*.log
-            build/installer/test-launcher-*/voidware/installer-backups/**/*.stderr
-            build/installer/test-launcher-*/setup.log
+            build/installer/test-*/**/*.log
+            build/installer/test-*/**/*.stderr
       - name: Assemble download website from tested installer
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: python tools/build-site.py

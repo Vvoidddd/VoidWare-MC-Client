@@ -3,12 +3,12 @@ $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'prepare.ps1') -ModJar $ModJar
 $root = Split-Path -Parent $PSScriptRoot
 $output = Join-Path $root 'build/installer'
-$compilerHome = Join-Path $output 'inno-6.4.3'
+$compilerHome = Join-Path $output 'inno-7.1.1'
 $compiler = Join-Path $compilerHome 'ISCC.exe'
 if (-not (Test-Path -LiteralPath $compiler)) {
     $setup = Join-Path $output 'innosetup.exe'
-    Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_4_3/innosetup-6.4.3.exe' -OutFile $setup -UseBasicParsing
-    if ((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash -ne 'f3c42116542c4cc57263c5ba6c4feabfc49fe771f2f98a79d2f7628b8762723b') { throw 'Inno Setup checksum mismatch.' }
+    Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe' -OutFile $setup -UseBasicParsing
+    if ((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw 'Inno Setup checksum mismatch.' }
     $process = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER',('/DIR="' + $compilerHome + '"')) -WindowStyle Hidden -PassThru -Wait
     if ($process.ExitCode -ne 0) { throw 'Inno Setup compiler installation failed.' }
 }

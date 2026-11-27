@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$MinecraftDirectory)
+param([string]$MinecraftDirectory, [string]$ProfileName)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
@@ -22,6 +22,13 @@ function Write-Atomic([string]$Path, [string]$Text) {
     } finally { if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary } }
 }
 
+if (-not $MinecraftDirectory) {
+    . (Join-Path $PSScriptRoot 'Detect.ps1')
+    $detected = @(Get-MinecraftDirectories)
+    if ($detected.Count -gt 1) { throw 'More than one Minecraft directory was found. Choose one in setup.' }
+    $MinecraftDirectory = if ($detected.Count -eq 1) { $detected[0] } else { Join-Path $env:APPDATA '.minecraft' }
+}
+if ($ProfileName -and ($ProfileName.Length -gt 48 -or $ProfileName.Trim().Length -eq 0 -or $ProfileName -match '[\x00-\x1f"<>|\\]')) { throw 'Installation name must be 1-48 characters without control characters, quotes, <, >, | or backslashes.' }
 $minecraft = [IO.Path]::GetFullPath($MinecraftDirectory)
 Assert-SafePath $minecraft
 if (Get-Process -Name MinecraftLauncher, Minecraft.Windows -ErrorAction SilentlyContinue) {
@@ -46,7 +53,12 @@ foreach ($name in @('launcher_profiles.json','launcher_profiles_microsoft_store.
         $profiles += [pscustomobject]@{ Path=$path; Data=$data }
     }
 }
-if ($profiles.Count -eq 0) { throw 'Open the official Minecraft Launcher once, close it, then select its .minecraft folder.' }
+if ($profiles.Count -eq 0) {
+    # Initialize both official launcher variants; no account or authentication data is fabricated.
+    foreach ($name in @('launcher_profiles.json','launcher_profiles_microsoft_store.json')) {
+        $profiles += [pscustomobject]@{ Path=(Join-Path $minecraft $name); Data=[pscustomobject]@{ profiles=[pscustomobject]@{} } }
+    }
+}
 $instance = Join-Path $minecraft 'voidware'
 $mods = Join-Path $instance 'mods'
 Assert-SafePath $mods
@@ -86,8 +98,14 @@ try {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $mods $name) -Force
     }
     foreach ($profile in $profiles) {
-        $value = [pscustomobject]@{ name='VoidWare 1.21.11'; type='custom'; lastVersionId=$version; gameDir=$instance; icon='Obsidian' }
-        $profile.Data.profiles | Add-Member -NotePropertyName 'voidware-1.21.11' -NotePropertyValue $value -Force
+        $key = "voidware-$($lock.minecraft)"
+        $existing = $profile.Data.profiles.PSObject.Properties[$key]
+        if ($existing -and $existing.Value -isnot [pscustomobject]) { throw 'Existing VoidWare profile is malformed.' }
+        $value = if ($existing) { $existing.Value } else { [pscustomobject]@{ created=[DateTime]::UtcNow.ToString('o') } }
+        $name = if ($ProfileName) { $ProfileName.Trim() } elseif ($value.PSObject.Properties['name']) { $value.name } else { "VoidWare $($lock.minecraft)" }
+        $fields = @{ name=$name; type='custom'; lastVersionId=$version; gameDir=$instance; icon=('data:image/png;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'voidware-icon.png')))) }
+        foreach ($field in $fields.Keys) { $value | Add-Member -NotePropertyName $field -NotePropertyValue $fields[$field] -Force }
+        $profile.Data.profiles | Add-Member -NotePropertyName $key -NotePropertyValue $value -Force
         Write-Atomic $profile.Path ($profile.Data | ConvertTo-Json -Depth 100)
     }
 } catch {
@@ -97,5 +115,5 @@ try {
     }
     throw
 }
-Write-Output 'Installed. Open Minecraft Launcher, select VoidWare 1.21.11, and press Play. Right Shift opens VoidWare.'
+Write-Output "Installed. Open Minecraft Launcher, select $($value.name), and press Play. Right Shift opens VoidWare."
 Write-Output "Instance: $instance | Backups: $backup"

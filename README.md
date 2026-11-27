@@ -30,11 +30,17 @@ the site and installer together to GitHub Pages. CI artifacts are also available
 
 The installer includes VoidWare, Fabric API, Mod Menu and Text Placeholder API. It
 installs the pinned Fabric Loader using the official Fabric installer, then creates
-a **VoidWare 1.21.11** installation in the official Minecraft Launcher. It uses
+a **VoidWare 1.21.11** installation with the purple VoidWare icon in the official
+Minecraft Launcher. The dark branded wizard detects standard folders and custom
+launcher shortcut locations, lets you confirm the folder and choose a display name,
+and supports both desktop and Microsoft Store launcher profiles. It uses
 `.minecraft/voidware` as a separate game directory, preserving existing worlds and
 other installations. Existing managed files and launcher profiles are backed up.
 
-Requirements: Windows x64, official Minecraft Launcher opened at least once, a
+If no launcher profiles exist, setup initializes them. Reinstalling updates the same
+VoidWare profile and preserves custom launcher options such as memory settings.
+
+Requirements: Windows x64, official Minecraft Launcher, a
 licensed Minecraft Java account and Internet access. Close Minecraft and its launcher
 before installing. Setup bundles its own Java 21 runtime; Minecraft Launcher supplies
 the game's runtime. The installer is unsigned; no automatic GitHub Release is published.

@@ -48,7 +48,9 @@ or an installed launcher profile. Linux CI runs this using Xvfb and software Ope
 Windows setup: `./installer/build.ps1 -ModJar build/libs/voidware-0.1.0-dev.jar` builds
 the Inno Setup executable. `powershell -NoProfile -File installer/test.ps1` exercises
 the actual EXE in a disposable launcher directory, then checks reinstall, backups
-and corrupt-payload rejection. The build downloads a SHA-256-pinned Inno Setup 6.4.3
+and corrupt-payload rejection, plus automatic directory detection, fresh profiles,
+Store/desktop profiles, custom names/icons, and retained launcher options on upgrade.
+The build downloads a SHA-256-pinned Inno Setup 7.1.1
 compiler from its official release and verifies pinned Modrinth/Fabric artifacts.
 `jlink --bind-services` retains Java security providers required for HTTPS.
 

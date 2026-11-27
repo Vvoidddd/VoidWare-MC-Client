@@ -18,6 +18,8 @@ foreach ($file in $lock.files) {
 }
 Copy-Item -LiteralPath $ModJar -Destination (Join-Path $bundle 'voidware.jar')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Install.ps1') -Destination $bundle
+foreach ($script in @('Detect.ps1','Run-Install.ps1')) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $script) -Destination $bundle }
+& (Join-Path $PSScriptRoot 'branding.ps1') -OutputDirectory $bundle
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'dependencies.json') -Destination $bundle
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.txt') -Destination $bundle
 $runtime = Join-Path $bundle 'runtime'
