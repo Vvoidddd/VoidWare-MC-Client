@@ -20,6 +20,11 @@ Milestones: build and settings/module/configuration tests; offline gameplay modu
 ClickGUI and HUD; integration/security review; real Minecraft verification; distribution.
 Compilation and unit tests do not establish in-game correctness.
 
+The Linux client-test step applies Fabric's documented
+[`disableNetworkSynchronizer` CI workaround](https://github.com/FabricMC/fabric-docs/blob/main/versions/1.21.11/develop/automatic-testing.md#run-game-tests-on-github-actions).
+The stock synchronizer repeatedly timed out during world loading on GitHub runners.
+This flag is confined to the test process; gameplay assertions remain enabled.
+
 The website menu preview is buildless JavaScript in `site/menu.mjs`. Its catalog in
 `site/menu-data.mjs` mirrors the Java modules. To run its DOM interaction and catalog
 checks, use Node 24: `cd tools/site-tests`, `npm ci --ignore-scripts`, then `npm test`.

@@ -39,6 +39,8 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           LP_NUM_THREADS: '2'
+          # Fabric's documented CI workaround; all gameplay assertions still run.
+          JAVA_TOOL_OPTIONS: '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
         run: xvfb-run -a bash ./gradlew runClientGameTest --no-daemon
       - name: Check dependency gate behavior
         shell: pwsh
