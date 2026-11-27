@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,7 +19,6 @@ final class ProfileScreen extends Screen {
     private final Screen parent;
     private final ConfigManager config;
     private final Path root;
-    private EditBox name;
     private String status = "";
     private int left;
     private int span;
@@ -30,36 +30,36 @@ final class ProfileScreen extends Screen {
 
     @Override protected void init() {
         span = Math.min(500, width - 24); left = (width - span) / 2;
-        name = addRenderableWidget(new EditBox(font, left + 16, 65, span - 32, 22, Component.literal("Profile name")));
+        EditBox name = addRenderableWidget(new EditBox(font, left + 16, 65, span - 32, 22, Component.literal("Profile name")));
         name.setMaxLength(48); name.setValue(config.currentProfile());
         name.setBordered(false); name.setTextColor(Theme.TEXT); name.setTextShadow(false);
         int w = (span - 40) / 3;
         addRenderableWidget(new Theme.Button(left + 12, 102, w, 25, "Save as", () -> run(() -> {
-            config.save(safeName()); config.load(safeName());
+            config.save(safeName(name)); config.load(safeName(name));
         })));
-        addRenderableWidget(new Theme.Button(left + 20 + w, 102, w, 25, "Load", () -> run(() -> config.load(safeName()))));
+        addRenderableWidget(new Theme.Button(left + 20 + w, 102, w, 25, "Load", () -> run(() -> config.load(safeName(name)))));
         addRenderableWidget(new Theme.Button(left + 28 + w * 2, 102, w, 25, "Next profile", () -> run(() -> {
             List<String> profiles = config.profiles();
-            if (!profiles.isEmpty()) name.setValue(profiles.get((profiles.indexOf(name.getValue()) + 1) % profiles.size()));
+            if (!profiles.isEmpty()) name.setValue(Objects.requireNonNull(profiles.get((profiles.indexOf(name.getValue()) + 1) % profiles.size())));
         })));
         addRenderableWidget(new Theme.Button(left + 12, 137, w, 25, "Import JSON", () -> run(() ->
-                config.importProfile(root.resolve("imports").resolve(safeName() + ".json"), safeName()))));
+                config.importProfile(Objects.requireNonNull(root.resolve("imports").resolve(safeName(name) + ".json")), safeName(name)))));
         addRenderableWidget(new Theme.Button(left + 20 + w, 137, w, 25, "Export JSON", () -> run(() -> {
             Path exports = root.resolve("exports");
             if (Files.isSymbolicLink(exports)) throw new IOException("Export folder is a symbolic link");
             Files.createDirectories(exports);
-            config.exportProfile(safeName(), exports.resolve(safeName() + ".json"));
+            config.exportProfile(safeName(name), Objects.requireNonNull(exports.resolve(safeName(name) + ".json")));
         })));
         addRenderableWidget(new Theme.Button(left + 28 + w * 2, 137, w, 25, "Bind world", () -> run(() -> {
             var server = minecraft.getSingleplayerServer();
             if (server == null || server.isPublished())
                 throw new IOException("Open a private single-player world first");
-            config.bindWorld(server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().toString(), safeName());
+            config.bindWorld(Objects.requireNonNull(server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().toString()), safeName(name));
         })));
         addRenderableWidget(new Theme.Button(left + 12, height - 38, 90, 24, "Back", this::onClose));
     }
 
-    private String safeName() {
+    private static String safeName(EditBox name) {
         String value = name.getValue();
         if (!value.matches("[A-Za-z0-9_-]{1,48}")) throw new IllegalArgumentException("Use letters, digits, _ or -");
         return value;
@@ -68,7 +68,8 @@ final class ProfileScreen extends Screen {
     private void run(IoAction action) {
         try { action.run(); status = "Done • active: " + config.currentProfile(); }
         catch (IOException | IllegalArgumentException exception) {
-            status = exception.getMessage();
+            String message = exception.getMessage();
+            status = message == null ? "Profile operation failed" : message;
             LoggerFactory.getLogger(ProfileScreen.class).warn("Profile operation failed", exception);
         }
     }

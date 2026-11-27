@@ -1,5 +1,7 @@
 package dev.voidware.hud;
 
+import java.util.Objects;
+
 import dev.voidware.gui.Theme;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -21,7 +23,7 @@ final class HudColorScreen extends Screen {
         int x = width / 2 - 100;
         EditBox value = addRenderableWidget(new EditBox(font, x, height / 2 - 20, 200, 22, Component.literal("ARGB color")));
         value.setMaxLength(9);
-        value.setValue(String.format("#%08X", widget.color));
+        value.setValue(Objects.requireNonNull(String.format("#%08X", widget.color)));
         addRenderableWidget(new Theme.Button(x, height / 2 + 12, 96, 24, "Apply", () -> {
             if (!value.getValue().matches("#[0-9a-fA-F]{8}")) { error = "Use exactly #AARRGGBB, e.g. #FFAD88EB"; return; }
             widget.color = (int) Long.parseLong(value.getValue().substring(1), 16);

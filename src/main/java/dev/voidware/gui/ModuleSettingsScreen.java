@@ -10,6 +10,8 @@ import dev.voidware.setting.Setting;
 import dev.voidware.setting.StringSetting;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import org.jspecify.annotations.NonNull;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -22,7 +24,7 @@ final class ModuleSettingsScreen extends Screen {
     private final Screen parent;
     private final Module module;
     private final Runnable save;
-    private final List<Setting<?>> settings;
+    private final List<@NonNull Setting<?>> settings;
     private @Nullable KeybindSetting binding;
     private int offset;
     private int left;
@@ -36,7 +38,8 @@ final class ModuleSettingsScreen extends Screen {
         this.parent = parent;
         this.module = module;
         this.save = save;
-        settings = new ArrayList<>(module.settings());
+        settings = new ArrayList<>();
+        for (Setting<?> setting : module.settings()) settings.add(Objects.requireNonNull(setting));
         if (!settings.contains(module.keybind())) settings.addFirst(module.keybind());
     }
 
@@ -47,7 +50,7 @@ final class ModuleSettingsScreen extends Screen {
         count = Math.max(1, (height - 122) / 40);
         offset = Math.clamp(offset, 0, Math.max(0, settings.size() - count));
         for (int i = offset; i < Math.min(settings.size(), offset + count); i++) {
-            Setting<?> setting = settings.get(i);
+            Setting<?> setting = Objects.requireNonNull(settings.get(i));
             int y = top + 46 + (i - offset) * 40;
             int x = left + span / 2;
             int w = span / 2 - 16;
@@ -55,7 +58,7 @@ final class ModuleSettingsScreen extends Screen {
                 addRenderableWidget(new Theme.Toggle(x + w - 32, y + 3, flag.name(), flag::get,
                         () -> { flag.set(!flag.get()); save.run(); }));
             } else if (setting instanceof ModeSetting mode) {
-                addRenderableWidget(new Theme.Button(x, y, w, 24, mode.get(), () -> {
+                addRenderableWidget(new Theme.Button(x, y, w, 24, Objects.requireNonNull(mode.get()), () -> {
                     mode.set(mode.choices().get((mode.choices().indexOf(mode.get()) + 1) % mode.choices().size()));
                     save.run(); rebuildWidgets();
                 }));
@@ -67,7 +70,7 @@ final class ModuleSettingsScreen extends Screen {
                 input.setBordered(false);
                 input.setTextColor(Theme.TEXT);
                 input.setMaxLength(512);
-                input.setValue(setting instanceof ColorSetting color ? String.format("#%08X", color.get()) : String.valueOf(setting.get()));
+                input.setValue(Objects.requireNonNull(setting instanceof ColorSetting color ? String.format("#%08X", color.get()) : String.valueOf(setting.get())));
                 addRenderableWidget(new Theme.Button(x + w - 39, y, 39, 24, "Set", () -> {
                     try {
                         if (setting instanceof ColorSetting color) {
@@ -97,7 +100,7 @@ final class ModuleSettingsScreen extends Screen {
         for (int i = offset; i < Math.min(settings.size(), offset + count); i++) {
             int y = top + 46 + (i - offset) * 40;
             Theme.surface(g, left + 10, y - 2, span - 20, 32, Theme.PANEL, Theme.BORDER);
-            Theme.text(g, settings.get(i).name(), left + 18, y + 8, Theme.TEXT, span / 2 - 25);
+            Theme.text(g, Objects.requireNonNull(settings.get(i)).name(), left + 18, y + 8, Theme.TEXT, span / 2 - 25);
         }
         Theme.text(g, error.isEmpty() ? "Scroll for more  ·  Changes save automatically" : error,
                 left + 12, height - 57, error.isEmpty() ? Theme.MUTED : 0xFFFFA9BD, span - 24);
@@ -105,9 +108,10 @@ final class ModuleSettingsScreen extends Screen {
     }
 
     @Override public boolean keyPressed(KeyEvent event) {
-        if (binding != null) {
+        KeybindSetting capturedBinding = binding;
+        if (capturedBinding != null) {
             if (event.key() != GLFW.GLFW_KEY_ESCAPE)
-                binding.set(event.key() == GLFW.GLFW_KEY_DELETE || event.key() == GLFW.GLFW_KEY_BACKSPACE ? -1 : event.key());
+                capturedBinding.set(event.key() == GLFW.GLFW_KEY_DELETE || event.key() == GLFW.GLFW_KEY_BACKSPACE ? -1 : event.key());
             binding = null; save.run(); rebuildWidgets(); return true;
         }
         if (event.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) { minecraft.setScreen(null); return true; }

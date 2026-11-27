@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import org.jspecify.annotations.NonNull;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
@@ -25,7 +27,7 @@ public final class ClickGuiScreen extends Screen {
     private final ConfigManager config;
     private final HudManager hud;
     private @Nullable Screen parent;
-    private final List<AbstractWidget> rows = new ArrayList<>();
+    private final List<@NonNull AbstractWidget> rows = new ArrayList<>();
     private @Nullable Category category;
     private int scroll, left, top, panelWidth, panelHeight, sidebar, contentX, contentWidth, columns, cardWidth, stride, listTop;
     private boolean compact;
@@ -58,19 +60,19 @@ public final class ClickGuiScreen extends Screen {
         search.setBordered(false); search.setTextColor(Theme.TEXT); search.setTextShadow(false);
         search.setHint(Theme.text("Search modules..."));
         search.setValue(query); search.setMaxLength(80);
-        search.setResponder(value -> { query = value; scroll = 0; refreshRows(); });
+        search.setResponder(value -> { query = Objects.requireNonNull(value); scroll = 0; refreshRows(); });
         int navY = top + (compact ? 62 : 72);
         addNavigation(navY, null, "All modules");
         if (panelHeight < 340) {
             addRenderableWidget(new Theme.Button(left + 10, navY + 31, sidebar - 20, 25,
-                    category == null ? "Categories >" : titleCase(category.name()) + " >", () -> {
+                    category == null ? "Categories >" : titleCase(category) + " >", () -> {
                         category = Category.values()[category == null ? 0 : (category.ordinal() + 1) % Category.values().length];
                         scroll = 0; rebuildWidgets();
                     }));
         } else {
             for (int i = 0; i < Category.values().length; i++) {
                 Category value = Category.values()[i];
-                addNavigation(navY + 31 + i * (panelHeight < 380 ? 26 : 29), value, titleCase(value.name()));
+                addNavigation(navY + 31 + i * (panelHeight < 380 ? 26 : 29), value, titleCase(value));
             }
         }
         addRenderableWidget(new Theme.Button(left + 10, top + panelHeight - 79, sidebar - 20, 25, "HUD editor",
@@ -83,14 +85,17 @@ public final class ClickGuiScreen extends Screen {
         long count = modules.modules().stream().filter(m -> value == null || m.category() == value).count();
         if (compact) addRenderableWidget(new Theme.Button(left + 10, y, sidebar - 20, 25, label, () -> select(value)).selected(category == value));
         else addRenderableWidget(new Theme.NavigationButton(left + 10, y, sidebar - 20, 26, label, value == null ? 5 : value.ordinal(),
-                Long.toString(count), category == value, () -> select(value)));
+                "" + count, category == value, () -> select(value)));
     }
-    private static String titleCase(String text) { return text.charAt(0) + text.substring(1).toLowerCase(Locale.ROOT); }
+    private static String titleCase(Category value) {
+        String text = value.name();
+        return text.charAt(0) + text.substring(1).toLowerCase(Locale.ROOT);
+    }
     private void select(@Nullable Category value) { category = value; scroll = 0; rebuildWidgets(); }
     private List<Module> filtered() {
         String needle = query.toLowerCase(Locale.ROOT);
-        return modules.modules().stream().filter(m -> category == null || m.category() == category)
-                .filter(m -> (m.name() + " " + m.description()).toLowerCase(Locale.ROOT).contains(needle)).toList();
+        return Objects.requireNonNull(modules.modules().stream().filter(m -> category == null || m.category() == category)
+                .filter(m -> (m.name() + " " + m.description()).toLowerCase(Locale.ROOT).contains(needle)).toList());
     }
     private int visibleRows() { return Math.max(1, (top + panelHeight - 31 - listTop) / stride); }
     private int capacity() { return visibleRows() * columns; }
@@ -131,7 +136,7 @@ public final class ClickGuiScreen extends Screen {
         Theme.mark(g, left + 16, top + 19, compact ? 18 : 23, Theme.ACCENT);
         Theme.heading(g, compact ? "Void" : "VoidWare", left + (compact ? 41 : 47), top + 23, compact ? 1.1f : 1.2f, Theme.TEXT);
         if (!compact) Theme.text(g, "WORKSPACE", left + 16, top + 59, Theme.MUTED, sidebar - 25);
-        Theme.heading(g, category == null ? "All modules" : titleCase(category.name()), contentX, top + (compact ? 17 : 23), compact ? 1.2f : 1.5f, Theme.TEXT);
+        Theme.heading(g, category == null ? "All modules" : titleCase(category), contentX, top + (compact ? 17 : 23), compact ? 1.2f : 1.5f, Theme.TEXT);
         if (!compact) Theme.text(g, "Fine-tune the way you play.", contentX, top + 47, Theme.MUTED);
         int searchBoxX = compact ? contentX : left + panelWidth - 240;
         int searchBoxY = top + (compact ? 35 : 16);
@@ -142,7 +147,7 @@ public final class ClickGuiScreen extends Screen {
         List<Module> list = filtered();
         if (!compact) {
             Theme.text(g, list.size() + " modules", contentX, top + 74, Theme.MUTED);
-            String active = modules.modules().stream().filter(Module::active).count() + " active";
+            String active = modules.modules().stream().filter(module -> module.active()).count() + " active";
             Theme.text(g, active, left + panelWidth - Theme.textWidth(active) - 17, top + 74, Theme.ACCENT);
         }
         int start = scroll * columns;
@@ -156,7 +161,7 @@ public final class ClickGuiScreen extends Screen {
             Theme.text(g, module.name(), x + (compact ? 10 : 30), y + 11, Theme.TEXT, cardWidth - (compact ? 57 : 80));
             Theme.text(g, module.description(), x + 10, y + (compact ? 27 : 32), Theme.MUTED, cardWidth - (compact ? 81 : 20));
             if (!compact) {
-                String state = module.active() ? "ACTIVE" : module.enabled() ? "WAITING FOR WORLD" : titleCase(module.category().name());
+                String state = module.active() ? "ACTIVE" : module.enabled() ? "WAITING FOR WORLD" : titleCase(module.category());
                 Theme.text(g, state, x + 11, y + 60, module.active() ? Theme.GREEN : module.enabled() ? Theme.ACCENT : Theme.MUTED, cardWidth - 92);
             }
             if (hovered && mouseX < x + cardWidth - 70) g.setTooltipForNextFrame(font,

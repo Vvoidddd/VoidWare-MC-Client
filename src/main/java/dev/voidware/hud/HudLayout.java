@@ -14,11 +14,13 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /** HUD coordinates are normalized and clamped so resizing cannot lose a widget. */
 public final class HudLayout {
-    private static final Gson JSON = new GsonBuilder().setPrettyPrinting().setStrictness(Strictness.STRICT).create();
+    private static final Gson JSON = Objects.requireNonNull(new GsonBuilder().setPrettyPrinting().setStrictness(Strictness.STRICT).create());
     private static final int MAX_BYTES = 65_536;
     private static final int MAX_DEPTH = 32;
     public enum Alignment { LEFT, CENTER, RIGHT }
@@ -48,11 +50,11 @@ public final class HudLayout {
         }
     }
 
-    private final Map<String, Widget> widgets = new LinkedHashMap<>();
+    private final Map<@NonNull String, @NonNull Widget> widgets = new LinkedHashMap<>();
     private boolean enabled = true;
 
     public HudLayout() {
-        String[] names = {"FPS", "Coordinates", "Direction", "Biome", "Keystrokes", "CPS", "Session", "Active modules", "Armor", "Target", "World"};
+        @NonNull String[] names = {"FPS", "Coordinates", "Direction", "Biome", "Keystrokes", "CPS", "Session", "Active modules", "Armor", "Target", "World"};
         for (int i = 0; i < names.length; i++) {
             Widget widget = new Widget(i < 7 ? .02 : .98, .02 + (i < 7 ? i : i - 7) * .13);
             widget.visible = i < 2;
@@ -60,7 +62,7 @@ public final class HudLayout {
         }
     }
 
-    public Map<String, Widget> widgets() { return java.util.Collections.unmodifiableMap(widgets); }
+    public Map<@NonNull String, @NonNull Widget> widgets() { return Objects.requireNonNull(java.util.Collections.unmodifiableMap(widgets)); }
     public boolean enabled() { return enabled; }
     public void setEnabled(boolean value) { enabled = value; }
 
@@ -73,7 +75,7 @@ public final class HudLayout {
         String encoded = JSON.toJson(data);
         Files.createDirectories(path.getParent());
         if (Files.exists(path) && encoded.equals(new String(readBounded(path), StandardCharsets.UTF_8))) return;
-        Path backup = path.resolveSibling(path.getFileName() + ".bak");
+        Path backup = Objects.requireNonNull(path.resolveSibling(path.getFileName() + ".bak"));
         requireSafe(backup);
         if (Files.exists(path, LinkOption.NOFOLLOW_LINKS)) Files.copy(path, backup, StandardCopyOption.REPLACE_EXISTING);
         Path temporary = Files.createTempFile(path.getParent(), "hud-", ".tmp");
@@ -92,12 +94,12 @@ public final class HudLayout {
             if (bytes.length > MAX_BYTES) throw new IllegalArgumentException("HUD layout exceeds 64 KiB");
             String text = new String(bytes, StandardCharsets.UTF_8);
             checkDepth(text);
-            @Nullable JsonObject root = JSON.fromJson(text, JsonObject.class);
+            @Nullable JsonObject root = JSON.<@Nullable JsonObject>fromJson(text, (java.lang.reflect.Type) JsonObject.class);
             if (root == null) throw new IllegalArgumentException("Expected HUD layout object");
             if (number(root.get("version")).intValueExact() != 1) throw new IllegalArgumentException("Unsupported HUD version");
             boolean parsedEnabled = root.has("enabled") ? booleanValue(root.get("enabled")) : true;
-            JsonObject data = root.getAsJsonObject("widgets");
-            Map<String, Widget> parsed = new LinkedHashMap<>();
+            JsonObject data = Objects.requireNonNull(root.getAsJsonObject("widgets"), "Expected HUD widgets object");
+            Map<@NonNull String, @NonNull Widget> parsed = new LinkedHashMap<>();
             for (var entry : widgets.entrySet()) {
                 JsonElement element = data.get(entry.getKey());
                 if (element == null) continue;
@@ -110,8 +112,8 @@ public final class HudLayout {
                     throw new IllegalArgumentException("Invalid HUD scale or opacity");
                 value.color = number(object.get("color")).intValueExact();
                 value.visible = booleanValue(object.get("visible"));
-                value.alignment = Alignment.valueOf(object.get("alignment").getAsString());
-                parsed.put(entry.getKey(), value);
+                value.alignment = Alignment.valueOf(Objects.requireNonNull(object.get("alignment").getAsString()));
+                parsed.put(Objects.requireNonNull(entry.getKey()), value);
             }
             widgets.putAll(parsed);
             enabled = parsedEnabled;
@@ -123,13 +125,13 @@ public final class HudLayout {
     }
 
     private static byte[] readBounded(Path path) throws IOException {
-        try (var stream = Files.newInputStream(path)) { return stream.readNBytes(MAX_BYTES + 1); }
+        try (var stream = Files.newInputStream(path)) { return Objects.requireNonNull(stream.readNBytes(MAX_BYTES + 1)); }
     }
 
-    private static java.math.BigDecimal number(JsonElement value) {
-        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber())
+    private static java.math.BigDecimal number(@Nullable JsonElement value) {
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber())
             throw new IllegalArgumentException("Expected number");
-        return value.getAsBigDecimal();
+        return Objects.requireNonNull(value.getAsBigDecimal());
     }
 
     private static void checkDepth(String text) {
@@ -149,8 +151,8 @@ public final class HudLayout {
         }
     }
 
-    private static boolean booleanValue(JsonElement value) {
-        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isBoolean())
+    private static boolean booleanValue(@Nullable JsonElement value) {
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isBoolean())
             throw new IllegalArgumentException("Expected boolean");
         return value.getAsBoolean();
     }
