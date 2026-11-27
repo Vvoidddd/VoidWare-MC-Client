@@ -24,7 +24,7 @@ public final class WeatherControl extends Module {
             if (previous == null || previous.level() != level) {
                 restore();
                 var data = (net.minecraft.world.level.storage.ServerLevelData) level.getLevelData();
-                previous = new Weather(level, data.getClearWeatherTime(), data.getRainTime(), data.getThunderTime(), level.isRaining(), level.isThundering());
+                previous = new Weather(level, data.getClearWeatherTime(), data.getRainTime(), data.getThunderTime(), data.isRaining(), data.isThundering());
             }
             level.setWeatherParameters(mode.equals(CLEAR) ? 40 : 0, 40, !mode.equals(CLEAR), mode.equals("Thunder"));
         });

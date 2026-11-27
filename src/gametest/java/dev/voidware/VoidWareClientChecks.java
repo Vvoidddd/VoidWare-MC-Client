@@ -70,7 +70,7 @@ public final class VoidWareClientChecks implements FabricClientGameTest {
                 player.causeFallDamage(12, 1, player.damageSources().fall());
                 if (player.getHealth() != health) throw new AssertionError("NoFall did not prevent fall damage");
                 if (Math.abs(player.level().getDayTime() % 24000 - 6000) > 20) throw new AssertionError("TimeControl did not change time");
-                if (player.level().isRaining()) throw new AssertionError("WeatherControl did not clear rain");
+                if (player.level().getLevelData().isRaining()) throw new AssertionError("WeatherControl did not clear rain");
             });
             context.takeScreenshot("voidware-world-overlays");
             context.runOnClient(mc -> VoidWareClient.modules().disableAll());
@@ -81,7 +81,7 @@ public final class VoidWareClientChecks implements FabricClientGameTest {
                         .hasModifier(net.minecraft.resources.Identifier.fromNamespaceAndPath("voidware", "speed")))
                     throw new AssertionError("Speed modifier survived disable");
                 if (player.getAbilities().mayfly) throw new AssertionError("Fly permission survived disable");
-                if (!player.level().isRaining()) throw new AssertionError("Weather state was not restored on disable");
+                if (!player.level().getLevelData().isRaining()) throw new AssertionError("Weather state was not restored on disable");
             });
             context.runOnClient(mc -> VoidWareClient.modules().get("freecam").setEnabled(true));
             context.waitTicks(3);
