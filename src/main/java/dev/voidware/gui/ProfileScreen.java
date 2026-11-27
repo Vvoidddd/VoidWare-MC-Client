@@ -1,0 +1,90 @@
+package dev.voidware.gui;
+
+import dev.voidware.config.ConfigManager;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.storage.LevelResource;
+import org.lwjgl.glfw.GLFW;
+import org.slf4j.LoggerFactory;
+
+final class ProfileScreen extends Screen {
+    private final Screen parent;
+    private final ConfigManager config;
+    private final Path root;
+    private EditBox name;
+    private String status = "";
+    private int left;
+    private int span;
+
+    ProfileScreen(Screen parent, ConfigManager config, Path root) {
+        super(Component.literal("Configuration profiles"));
+        this.parent = parent; this.config = config; this.root = root;
+    }
+
+    @Override protected void init() {
+        span = Math.min(500, width - 24); left = (width - span) / 2;
+        name = addRenderableWidget(new EditBox(font, left + 16, 65, span - 32, 22, Component.literal("Profile name")));
+        name.setMaxLength(48); name.setValue(config.currentProfile());
+        int w = (span - 40) / 3;
+        addRenderableWidget(new Theme.Button(left + 12, 102, w, 25, "Save as", () -> run(() -> {
+            config.save(safeName()); config.load(safeName());
+        })));
+        addRenderableWidget(new Theme.Button(left + 20 + w, 102, w, 25, "Load", () -> run(() -> config.load(safeName()))));
+        addRenderableWidget(new Theme.Button(left + 28 + w * 2, 102, w, 25, "Next profile", () -> run(() -> {
+            List<String> profiles = config.profiles();
+            if (!profiles.isEmpty()) name.setValue(profiles.get((profiles.indexOf(name.getValue()) + 1) % profiles.size()));
+        })));
+        addRenderableWidget(new Theme.Button(left + 12, 137, w, 25, "Import JSON", () -> run(() ->
+                config.importProfile(root.resolve("imports").resolve(safeName() + ".json"), safeName()))));
+        addRenderableWidget(new Theme.Button(left + 20 + w, 137, w, 25, "Export JSON", () -> run(() -> {
+            Path exports = root.resolve("exports");
+            if (Files.isSymbolicLink(exports)) throw new IOException("Export folder is a symbolic link");
+            Files.createDirectories(exports);
+            config.exportProfile(safeName(), exports.resolve(safeName() + ".json"));
+        })));
+        addRenderableWidget(new Theme.Button(left + 28 + w * 2, 137, w, 25, "Bind world", () -> run(() -> {
+            if (minecraft.getSingleplayerServer() == null || minecraft.getSingleplayerServer().isPublished())
+                throw new IOException("Open a private single-player world first");
+            config.bindWorld(minecraft.getSingleplayerServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().toString(), safeName());
+        })));
+        addRenderableWidget(new Theme.Button(left + 12, height - 38, 90, 24, "Back", this::onClose));
+    }
+
+    private String safeName() {
+        String value = name.getValue();
+        if (!value.matches("[A-Za-z0-9_-]{1,48}")) throw new IllegalArgumentException("Use letters, digits, _ or -");
+        return value;
+    }
+
+    private void run(IoAction action) {
+        try { action.run(); status = "Done • active: " + config.currentProfile(); }
+        catch (IOException | IllegalArgumentException exception) {
+            status = exception.getMessage();
+            LoggerFactory.getLogger(ProfileScreen.class).warn("Profile operation failed", exception);
+        }
+    }
+
+    @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        g.fill(0, 0, width, height, Theme.BACKGROUND);
+        g.drawString(font, "CONFIGURATION / PROFILES", left + 12, 25, Theme.ACCENT, false);
+        g.drawString(font, "Profile name", left + 16, 49, Theme.MUTED, false);
+        g.drawString(font, font.plainSubstrByWidth(status, span - 24), left + 12, 177, Theme.TEXT, false);
+        g.drawString(font, "Imports: config/voidware/imports/<name>.json", left + 12, 193, Theme.MUTED, false);
+        g.drawString(font, "Exports: config/voidware/exports/<name>.json", left + 12, 207, Theme.MUTED, false);
+        super.render(g, mouseX, mouseY, delta);
+    }
+    @Override public void onClose() { minecraft.setScreen(parent); }
+    @Override public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) { minecraft.setScreen(null); return true; }
+        return super.keyPressed(event);
+    }
+    @Override public boolean isPauseScreen() { return false; }
+    @FunctionalInterface private interface IoAction { void run() throws IOException; }
+}
