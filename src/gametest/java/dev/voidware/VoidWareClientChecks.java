@@ -12,6 +12,7 @@ public final class VoidWareClientChecks implements FabricClientGameTest {
         context.getInput().resizeWindow(1280, 720);
         context.runOnClient(mc -> { mc.options.guiScale().set(2); mc.resizeDisplay(); });
         context.waitTicks(10);
+        assertControlsVisible(context);
         context.takeScreenshot("voidware-home");
         context.runOnClient(mc -> mc.setScreen(dev.voidware.gui.ModMenuIntegration.modsScreen(mc.screen)));
         context.waitForScreen(com.terraformersmc.modmenu.gui.ModsScreen.class);
@@ -19,14 +20,19 @@ public final class VoidWareClientChecks implements FabricClientGameTest {
         context.waitForScreen(VoidTitleScreen.class);
         context.getInput().pressKey(GLFW.GLFW_KEY_RIGHT_SHIFT);
         context.waitForScreen(ClickGuiScreen.class);
+        assertControlsVisible(context);
         context.takeScreenshot("voidware-modules");
         context.getInput().pressKey(GLFW.GLFW_KEY_RIGHT_SHIFT);
         context.waitForScreen(VoidTitleScreen.class);
         context.getInput().resizeWindow(854, 480);
         context.waitTicks(5);
+        assertControlsVisible(context);
         context.takeScreenshot("voidware-home-compact");
         context.getInput().pressKey(GLFW.GLFW_KEY_RIGHT_SHIFT);
         context.waitForScreen(ClickGuiScreen.class);
+        context.waitTicks(3);
+        assertControlsVisible(context);
+        context.takeScreenshot("voidware-modules-compact");
         context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
         context.waitForScreen(VoidTitleScreen.class);
         try (var world = context.worldBuilder().create()) {
@@ -94,5 +100,18 @@ public final class VoidWareClientChecks implements FabricClientGameTest {
                 if (mc.getCameraEntity() != mc.player) throw new AssertionError("Freecam did not restore camera");
             });
         }
+    }
+
+    private static void assertControlsVisible(ClientGameTestContext context) {
+        context.runOnClient(mc -> {
+            if (mc.screen == null) throw new AssertionError("Expected a menu screen");
+            for (var child : mc.screen.children()) {
+                if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget && widget.visible
+                        && (widget.getX() < 0 || widget.getY() < 0
+                        || widget.getRight() > mc.screen.width || widget.getBottom() > mc.screen.height)) {
+                    throw new AssertionError("Control outside window: " + widget.getMessage().getString());
+                }
+            }
+        });
     }
 }
