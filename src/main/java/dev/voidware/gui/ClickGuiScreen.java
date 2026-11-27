@@ -129,7 +129,7 @@ public final class ClickGuiScreen extends Screen {
         g.fill(left + sidebar, top + 1, left + sidebar + 1, top + panelHeight - 1, Theme.BORDER);
         Theme.mark(g, left + 16, top + 19, compact ? 18 : 23, Theme.ACCENT);
         Theme.heading(g, compact ? "Void" : "VoidWare", left + (compact ? 41 : 47), top + 23, compact ? 1.1f : 1.2f, Theme.TEXT);
-        if (!compact) Theme.text(g, "PERSONAL WORKSPACE", left + 16, top + 59, Theme.MUTED, sidebar - 25);
+        if (!compact) Theme.text(g, "WORKSPACE", left + 16, top + 59, Theme.MUTED, sidebar - 25);
         Theme.heading(g, category == null ? "All modules" : titleCase(category.name()), contentX, top + (compact ? 17 : 23), compact ? 1.2f : 1.5f, Theme.TEXT);
         if (!compact) Theme.text(g, "Fine-tune the way you play.", contentX, top + 47, Theme.MUTED);
         int searchBoxX = compact ? contentX : left + panelWidth - 240;

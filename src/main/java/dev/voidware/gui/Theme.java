@@ -32,11 +32,15 @@ public final class Theme {
     }
     public static void text(GuiGraphics g, String value, int x, int y, int color, int maxWidth) {
         var font = Minecraft.getInstance().font;
-        g.drawString(font, text(font.substrByWidth(text(value), Math.max(0, maxWidth)).getString()), x, y, color, false);
+        if (font.width(text(value)) > maxWidth) {
+            int available = maxWidth - textWidth("…");
+            value = available < 0 ? "" : font.substrByWidth(text(value), available).getString() + "…";
+        }
+        g.drawString(font, text(value), x, y, color, false);
     }
     public static void heading(GuiGraphics g, String value, int x, int y, float scale, int color) {
         g.pose().pushMatrix(); g.pose().translate(x, y); g.pose().scale(scale, scale);
-        g.drawString(Minecraft.getInstance().font, text(value).copy().withStyle(Style.EMPTY.withBold(true)), 0, 0, color, false);
+        g.drawString(Minecraft.getInstance().font, text(value).copy().withStyle(style -> style.withBold(true)), 0, 0, color, false);
         g.pose().popMatrix();
     }
     public static void panel(GuiGraphics g, int x, int y, int w, int h, int color) {
@@ -116,9 +120,9 @@ public final class Theme {
             animate();
             surface(g, getX(), getY(), width, height, selected ? 0xFF7555AE : hover > .1 ? 0xFF292936 : PANEL,
                     isFocused() ? TEXT : selected ? 0xFFAE8CED : BORDER);
-            int y = getY() + (subtitle.isEmpty() ? (height - 9) / 2 : 11);
+            int y = getY() + (subtitle.isEmpty() ? (height - 9) / 2 : 8);
             text(g, getMessage().getString(), getX() + 16 + (int) (hover * 2), y, TEXT, width - 48);
-            if (!subtitle.isEmpty()) text(g, subtitle, getX() + 16, y + 15, selected ? 0xFFE0D4F5 : MUTED, width - 48);
+            if (!subtitle.isEmpty()) text(g, subtitle, getX() + 16, y + 14, selected ? 0xFFE0D4F5 : MUTED, width - 48);
             int cx = getX() + width - 21, cy = getY() + height / 2;
             line(g, cx - 3, cy - 3, cx, cy, 1, selected ? TEXT : ACCENT);
             line(g, cx, cy, cx - 3, cy + 3, 1, selected ? TEXT : ACCENT);

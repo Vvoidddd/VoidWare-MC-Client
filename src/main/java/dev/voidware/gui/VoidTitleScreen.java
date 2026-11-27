@@ -59,8 +59,9 @@ public final class VoidTitleScreen extends TitleScreen {
         if (wide) {
             Theme.mark(g, 35, 27, 22, Theme.ACCENT);
             Theme.text(g, "VOIDWARE", 67, 34, Theme.TEXT);
-            Theme.surface(g, width - 126, 27, 91, 22, 0xFF201C2B, 0xFF3B304E);
-            Theme.text(g, "LOCAL EDITION", width - 115, 34, Theme.ACCENT);
+            int badgeWidth = Theme.textWidth("LOCAL EDITION") + 22;
+            Theme.surface(g, width - badgeWidth - 35, 27, badgeWidth, 22, 0xFF201C2B, 0xFF3B304E);
+            Theme.text(g, "LOCAL EDITION", width - badgeWidth - 24, 34, Theme.ACCENT);
             int heroY = height / 2 - 66;
             Theme.text(g, "YOUR WORLD. YOUR RULES.", 44, heroY - 24, Theme.ACCENT);
             Theme.heading(g, WORDMARK, 40, heroY, Math.min(3.8f, (menuX - 64) / (float) Theme.textWidth(WORDMARK)), Theme.TEXT);

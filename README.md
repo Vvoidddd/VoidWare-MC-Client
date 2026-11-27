@@ -34,12 +34,15 @@ licensed Minecraft Java account and Internet access. Close Minecraft and its lau
 before installing. Setup bundles its own Java 21 runtime; Minecraft Launcher supplies
 the game's runtime. The installer is unsigned; no automatic GitHub Release is published.
 
-Select **VoidWare 1.21.11** in the launcher and press Play. The custom purple VoidWare
+Select **VoidWare 1.21.11** in the launcher and press Play. The custom graphite/violet VoidWare
 home screen replaces Minecraft's default title screen. **Right Shift** opens and closes
 the module menu, including from the home screen. **Escape** closes it or goes back.
 The **Installed mods** button opens Mod Menu; VoidWare's configuration button opens
 its ClickGUI. Search/category controls, per-module settings and keybinds, profiles,
 import/export and a draggable HUD editor are included.
+
+The interface includes licensed Lato typography, original vector branding, category
+icons, module cards, animated switches, and a compact layout for smaller windows.
 
 ## Manual installation
 
