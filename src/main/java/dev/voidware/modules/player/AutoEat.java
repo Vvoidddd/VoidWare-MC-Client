@@ -18,6 +18,7 @@ public final class AutoEat extends Module {
     private int eatingSlot = -1;
     public AutoEat() { super("auto_eat", "AutoEat", "Eat safe food from the hotbar when hungry, then restore the selected slot.", Category.PLAYER, true); }
     @Override public void tick() {
+        if (dev.voidware.modules.movement.Freecam.camera() != null) { if (owner != null) finish(); return; }
         var player = mc.player;
         if (owner != null) {
             if (owner != player || mc.screen != null || player.getInventory().getSelectedSlot() != eatingSlot

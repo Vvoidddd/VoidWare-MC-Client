@@ -1,0 +1,48 @@
+name: Windows installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build and verify mod
+        shell: pwsh
+        run: ./gradlew.bat build --no-daemon
+      - name: Package Windows setup
+        shell: pwsh
+        run: |
+          $jar = @(Get-ChildItem build/libs/*.jar | Where-Object Name -NotMatch '-sources\.jar$')
+          if ($jar.Count -ne 1) { throw 'Expected exactly one remapped mod JAR.' }
+          ./installer/build.ps1 -ModJar $jar[0].FullName
+      - name: Verify real Fabric installation in disposable launcher
+        shell: powershell
+        run: ./installer/test.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoidWare-Windows-Installer
+          if-no-files-found: error
+          path: |
+            build/installer/VoidWare-Setup-windows-x64.exe
+            build/installer/VoidWare-Setup-windows-x64.exe.sha256
+            installer/README.txt
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: installer-diagnostics
+          path: |
+            build/reports/
+            build/installer/test-launcher-*/voidware/installer-backups/**/*.log
+            build/installer/test-launcher-*/voidware/installer-backups/**/*.stderr
+            build/installer/test-launcher-*/setup.log

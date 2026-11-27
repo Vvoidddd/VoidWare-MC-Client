@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<ruleset name="VoidWare correctness" xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
+    <description>Error-prone Java checks; record-style accessors and direct literal comparisons are intentional.</description>
+    <rule ref="category/java/errorprone.xml">
+        <exclude name="AvoidFieldNameMatchingMethodName"/>
+        <exclude name="AvoidLiteralsInIfCondition"/>
+        <!-- Lifecycle state deliberately uses null; world/entity guards require identity, not equality. -->
+        <exclude name="NullAssignment"/>
+        <exclude name="CompareObjectsWithEquals"/>
+    </rule>
+    <rule ref="category/java/errorprone.xml/CloseResource">
+        <properties>
+            <!-- Minecraft owns these singletons. Closing them would terminate the game/server. -->
+            <property name="allowedResourceTypes" value="java.io.ByteArrayOutputStream,java.io.ByteArrayInputStream,java.io.StringWriter,java.io.CharArrayWriter,java.util.stream.Stream,net.minecraft.client.Minecraft,net.minecraft.server.MinecraftServer,net.minecraft.client.server.IntegratedServer"/>
+        </properties>
+    </rule>
+</ruleset>

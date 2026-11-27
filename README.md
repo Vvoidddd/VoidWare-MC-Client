@@ -1,0 +1,56 @@
+# VoidWare
+
+Offline-first Minecraft Java 1.21.11 utility client, built with Fabric and Java 21.
+Gameplay modules are restricted to private integrated single-player worlds; opening
+the world to LAN deactivates them. This is a development build, not a verified release.
+
+![VoidWare home screen](docs/screenshots/home.png)
+![VoidWare module menu](docs/screenshots/modules.png)
+
+## Windows installer
+
+Open **Actions → Windows installer → Run workflow** on GitHub, or use the run created
+by a push to `main`. Download **VoidWare-Windows-Installer** from the successful run's
+Artifacts section, extract it, and run `VoidWare-Setup-windows-x64.exe`.
+
+The installer includes VoidWare, Fabric API, Mod Menu and Text Placeholder API. It
+installs the pinned Fabric Loader using the official Fabric installer, then creates
+a **VoidWare 1.21.11** installation in the official Minecraft Launcher. It uses
+`.minecraft/voidware` as a separate game directory, preserving existing worlds and
+other installations. Existing managed files and launcher profiles are backed up.
+
+Requirements: Windows x64, official Minecraft Launcher opened at least once, a
+licensed Minecraft Java account and Internet access. Close Minecraft and its launcher
+before installing. Setup bundles its own Java 21 runtime; Minecraft Launcher supplies
+the game's runtime. The installer is unsigned; no automatic GitHub Release is published.
+
+Select **VoidWare 1.21.11** in the launcher and press Play. The custom purple VoidWare
+home screen replaces Minecraft's default title screen. **Right Shift** opens and closes
+the module menu, including from the home screen. **Escape** closes it or goes back.
+The **Installed mods** button opens Mod Menu; VoidWare's configuration button opens
+its ClickGUI. Search/category controls, per-module settings and keybinds, profiles,
+import/export and a draggable HUD editor are included.
+
+## Manual installation
+
+Install Fabric Loader **0.20.1** for Minecraft **1.21.11** using the official Fabric
+installer. Put `build/libs/voidware-0.1.0-dev.jar` and Fabric API **0.141.6+1.21.11** in
+the profile's `mods` directory. Mod Menu **17.0.1** and Text Placeholder API
+**2.8.2+1.21.10** (declared compatible with 1.21.11) are optional for manual installs.
+Do not install the `-sources.jar`.
+
+## Development and verification
+
+Run `./gradlew build` with JDK 21. On Windows, run
+`./installer/build.ps1 -ModJar build/libs/voidware-0.1.0-dev.jar`, then
+`powershell -NoProfile -File installer/test.ps1` to build and exercise the installer
+against a disposable launcher directory. Dependencies are version/hash pinned in
+`installer/dependencies.json`; build tools are downloaded from their upstream projects.
+
+The separate **Build and test** workflow runs Java checks and an OSV dependency scan.
+The Fabric client integration test also verifies title/menu key handling, Mod Menu
+navigation, camera restoration and selected authoritative single-player module effects.
+The Windows installer workflow creates development artifacts after its own build and
+installation tests. An installer artifact does not indicate a clean vulnerability scan
+or completed in-game verification. See [feature status](FEATURES.md),
+[security findings](SECURITY-DEPENDENCIES.md) and [development notes](DEVELOPMENT.md).

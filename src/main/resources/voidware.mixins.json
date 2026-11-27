@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "dev.voidware.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "KeyboardMixin", "MouseMixin", "TitleScreenMixin", "MenuThemeMixin", "MenuBackgroundMixin",
+    "EntityGlowMixin", "XrayStateMixin", "XrayFaceMixin", "FullbrightMixin",
+    "gameplay.SafeWalkMixin", "gameplay.NoFallMixin", "gameplay.AttackMixin",
+    "gameplay.FreecamInputMixin", "gameplay.FreecamTurnMixin", "gameplay.FreecamActionMixin",
+    "gameplay.MinecraftAccessor"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

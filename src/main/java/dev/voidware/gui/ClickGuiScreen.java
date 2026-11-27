@@ -23,6 +23,7 @@ public final class ClickGuiScreen extends Screen {
     private final ModuleManager modules;
     private final ConfigManager config;
     private final HudManager hud;
+    private Screen parent;
     private final List<AbstractWidget> rows = new ArrayList<>();
     private EditBox search;
     private Category category;
@@ -40,6 +41,8 @@ public final class ClickGuiScreen extends Screen {
         this.config = config;
         this.hud = hud;
     }
+
+    public ClickGuiScreen parent(Screen parent) { this.parent = parent; return this; }
 
     @Override protected void init() {
         panelWidth = Math.min(720, width - 16);
@@ -89,7 +92,8 @@ public final class ClickGuiScreen extends Screen {
                 .filter(m -> (m.name() + " " + m.description()).toLowerCase(Locale.ROOT).contains(needle)).toList();
     }
 
-    private int capacity() { return Math.max(1, (panelHeight - 100) / 50); }
+    private int rowStride() { return panelHeight < 335 ? 42 : 50; }
+    private int capacity() { return Math.max(1, (panelHeight - 88) / rowStride()); }
 
     private void refreshRows() {
         rows.forEach(this::removeWidget);
@@ -98,9 +102,9 @@ public final class ClickGuiScreen extends Screen {
         scroll = Math.clamp(scroll, 0, Math.max(0, list.size() - capacity()));
         for (int i = scroll; i < Math.min(list.size(), scroll + capacity()); i++) {
             Module module = list.get(i);
-            int y = top + 54 + (i - scroll) * 50;
+            int y = top + 54 + (i - scroll) * rowStride();
             Theme.Button toggle = new Theme.Button(left + panelWidth - 102, y + 7, 42, 25,
-                    module.enabled() ? "ON" : "OFF", () -> { module.toggle(); save(); refreshRows(); });
+                    module.enabled() ? "ON" : "OFF", () -> { module.toggle(); save(); refreshRows(); }).selected(module.enabled());
             toggle.setTooltip(Tooltip.create(Component.literal("Toggle " + module.name())));
             Theme.Button settings = new Theme.Button(left + panelWidth - 54, y + 7, 34, 25, "...",
                     () -> minecraft.setScreen(new ModuleSettingsScreen(this, module, this::save)));
@@ -128,16 +132,17 @@ public final class ClickGuiScreen extends Screen {
         List<Module> list = filtered();
         for (int i = scroll; i < Math.min(list.size(), scroll + capacity()); i++) {
             Module module = list.get(i);
-            int y = top + 54 + (i - scroll) * 50;
-            Theme.panel(g, left + 120, y, panelWidth - 132, 44, Theme.PANEL);
+            int y = top + 54 + (i - scroll) * rowStride();
+            Theme.panel(g, left + 120, y, panelWidth - 132, rowStride() - 6, Theme.PANEL);
+            if (module.enabled()) g.fill(left + 120, y + 10, left + 122, y + 34, module.active() ? Theme.ACCENT : 0xFF70617F);
             int textWidth = panelWidth - 238;
             g.drawString(font, font.plainSubstrByWidth(module.name(), textWidth), left + 130, y + 8, Theme.TEXT, false);
             g.drawString(font, font.plainSubstrByWidth(module.description(), textWidth), left + 130, y + 23, Theme.MUTED, false);
-            if (mouseX >= left + 120 && mouseX < left + panelWidth - 106 && mouseY >= y && mouseY < y + 44)
+            if (mouseX >= left + 120 && mouseX < left + panelWidth - 106 && mouseY >= y && mouseY < y + rowStride() - 6)
                 g.setTooltipForNextFrame(font, Component.literal(module.description() +
                         (module.localOnly() ? " • Requires a private single-player world" : "")), mouseX, mouseY);
         }
-        String status = error.isEmpty() ? hud.context().status() + " | " + list.size() + " modules | Scroll to browse" : error;
+        String status = error.isEmpty() ? hud.context().status() + " | " + list.size() + " modules | RSHIFT / ESC close" : error;
         g.drawString(font, font.plainSubstrByWidth(status, panelWidth - 138), left + 122,
                 top + panelHeight - 22, Theme.MUTED, false);
         super.render(g, mouseX, mouseY, delta);
@@ -154,6 +159,6 @@ public final class ClickGuiScreen extends Screen {
         return super.keyPressed(event);
     }
 
-    @Override public void onClose() { save(); super.onClose(); }
+    @Override public void onClose() { save(); minecraft.setScreen(parent); }
     @Override public boolean isPauseScreen() { return false; }
 }

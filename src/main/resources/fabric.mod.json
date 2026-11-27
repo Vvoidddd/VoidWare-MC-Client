@@ -5,7 +5,11 @@
   "name": "VoidWare",
   "description": "Offline-first utility and customization client for integrated single-player worlds.",
   "environment": "client",
-  "entrypoints": { "client": ["dev.voidware.VoidWareClient"] },
+  "entrypoints": {
+    "client": ["dev.voidware.VoidWareClient"],
+    "modmenu": ["dev.voidware.gui.ModMenuIntegration"]
+  },
+  "mixins": ["voidware.mixins.json"],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "1.21.11",

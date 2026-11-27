@@ -14,6 +14,7 @@ public final class AutoClicker extends Module {
     private long nextAttack;
     public AutoClicker() { super("auto_clicker", "AutoClicker", "Repeat attacks on the pointed entity while Attack is held.", Category.COMBAT, true); }
     @Override public void tick() {
+        if (dev.voidware.modules.movement.Freecam.camera() != null) return;
         long now = System.nanoTime();
         if (mc.screen != null || !mc.options.keyAttack.isDown() || mc.crosshairPickEntity == null
                 || mc.gameMode == null || now < nextAttack || mc.player.isUsingItem()) return;

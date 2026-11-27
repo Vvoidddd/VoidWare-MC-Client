@@ -22,6 +22,7 @@ public final class TargetAssist extends Module {
     private final BooleanSetting hostile = setting(new BooleanSetting("hostile", "Hostile mobs only", true));
     public TargetAssist() { super("target_assist", "Target Assist", "Gently aim at a visible local mob while Attack is held; never selects players.", Category.COMBAT, true); }
     @Override public void tick() {
+        if (dev.voidware.modules.movement.Freecam.camera() != null) return;
         if (mc.screen != null || !mc.options.keyAttack.isDown()) return;
         var player = mc.player;
         Comparator<LivingEntity> comparator = order.get().equals("Lowest health")

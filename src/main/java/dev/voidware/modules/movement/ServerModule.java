@@ -29,7 +29,7 @@ public abstract class ServerModule extends Module {
         if (targetServer == null || targetServer != mc.getSingleplayerServer()) return;
         targetServer.execute(() -> {
             var player = targetServer.getPlayerList().getPlayer(targetId);
-            if (!targetServer.isPublished() && player != null) {
+            if (active() && targetServer == mc.getSingleplayerServer() && !targetServer.isPublished() && player != null) {
                 try { update(player); }
                 catch (RuntimeException error) {
                     LOGGER.error("Server module {} failed", id(), error);

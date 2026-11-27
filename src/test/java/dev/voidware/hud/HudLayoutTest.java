@@ -8,10 +8,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class HudLayoutTest {
+    private static final String HUD_FILE = "hud.json";
     @TempDir Path directory;
 
     @Test void roundTripsAndPreservesBackup() throws IOException {
-        Path file = directory.resolve("hud.json");
+        Path file = directory.resolve(HUD_FILE);
         HudLayout layout = new HudLayout();
         var widget = layout.widgets().get("Coordinates");
         widget.position(.75, .42); widget.scale = 1.5f; widget.opacity = 92;
@@ -31,7 +32,7 @@ class HudLayoutTest {
     }
 
     @Test void invalidLayoutIsTransactionalAndPreserved() throws IOException {
-        Path file = directory.resolve("hud.json");
+        Path file = directory.resolve(HUD_FILE);
         HudLayout layout = new HudLayout(); layout.save(file);
         String bad = Files.readString(file).replace("\"scale\": 1.0", "\"scale\": -5");
         Files.writeString(file, bad);
@@ -45,7 +46,7 @@ class HudLayoutTest {
     }
 
     @Test void deepAndOversizedInputsCannotReachRecursiveParser() throws IOException {
-        Path file = directory.resolve("hud.json");
+        Path file = directory.resolve(HUD_FILE);
         for (String bad : new String[] {"[".repeat(10000) + "]".repeat(10000), " ".repeat(65_537)}) {
             Files.writeString(file, bad);
             assertThrows(IOException.class, () -> new HudLayout().load(file));
@@ -54,7 +55,7 @@ class HudLayoutTest {
     }
 
     @Test void rejectsCoercedTypesAndFractionalVersion() throws IOException {
-        Path file = directory.resolve("hud.json");
+        Path file = directory.resolve(HUD_FILE);
         HudLayout layout = new HudLayout(); layout.setEnabled(false); layout.save(file);
         String valid = Files.readString(file);
         for (String invalid : new String[] {valid.replace("\"version\": 1", "\"version\": 1.1"),

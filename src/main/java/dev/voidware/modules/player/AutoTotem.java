@@ -9,6 +9,7 @@ import net.minecraft.world.item.Items;
 public final class AutoTotem extends Module {
     public AutoTotem() { super("auto_totem", "AutoTotem", "Move an available totem to the offhand, safely swapping its previous item.", Category.PLAYER, true); }
     @Override public void tick() {
+        if (dev.voidware.modules.movement.Freecam.camera() != null) return;
         var mc = Minecraft.getInstance();
         var player = mc.player;
         if (mc.screen != null || mc.gameMode == null || player.containerMenu != player.inventoryMenu

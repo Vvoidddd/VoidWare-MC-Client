@@ -19,3 +19,16 @@ The wrapper JAR and Gradle distribution are checked against Gradle's published S
 Milestones: build and settings/module/configuration tests; offline gameplay modules;
 ClickGUI and HUD; integration/security review; real Minecraft verification; distribution.
 Compilation and unit tests do not establish in-game correctness.
+
+Run `./gradlew runClientGameTest` for the Fabric client integration test. It launches
+an isolated game under `build/run/clientGameTest`, exercises the custom title screen,
+Right Shift and Escape handling, and creates a disposable local world. Screenshots
+are written under that run's `screenshots` directory. It does not touch `run/saves`
+or an installed launcher profile. Linux CI runs this using Xvfb and software OpenGL.
+
+Windows setup: `./installer/build.ps1 -ModJar build/libs/voidware-0.1.0-dev.jar` builds
+the Inno Setup executable. `powershell -NoProfile -File installer/test.ps1` exercises
+the actual EXE in a disposable launcher directory, then checks reinstall, backups
+and corrupt-payload rejection. The build downloads a SHA-256-pinned Inno Setup 6.4.3
+compiler from its official release and verifies pinned Modrinth/Fabric artifacts.
+`jlink --bind-services` retains Java security providers required for HTTPS.

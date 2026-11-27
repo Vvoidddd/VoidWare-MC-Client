@@ -139,8 +139,10 @@ public final class HudLayout {
             if (escaped) { escaped = false; continue; }
             if (quoted && value == '\\') { escaped = true; continue; }
             if (value == '"') quoted = !quoted;
-            if (!quoted && (value == '{' || value == '[') && ++depth > MAX_DEPTH)
-                throw new IllegalArgumentException("HUD layout nesting exceeds " + MAX_DEPTH);
+            if (!quoted && (value == '{' || value == '[')) {
+                depth++;
+                if (depth > MAX_DEPTH) throw new IllegalArgumentException("HUD layout nesting exceeds " + MAX_DEPTH);
+            }
             if (!quoted && (value == '}' || value == ']')) depth--;
         }
     }

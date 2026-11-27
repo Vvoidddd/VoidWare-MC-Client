@@ -3,13 +3,29 @@ plugins {
     id 'pmd'
 }
 
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+    maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'voidware-client-tests'
+        enableGameTests = false
+        enableClientGameTests = true
+        clearRunDirectory = false
+    }
+}
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    modCompileOnly 'maven.modrinth:modmenu:17.0.1'
+    modLocalRuntime 'maven.modrinth:modmenu:17.0.1'
+    modLocalRuntime 'maven.modrinth:eXts2L7r:2.8.2+1.21.10'
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -27,10 +43,35 @@ tasks.withType(JavaCompile).configureEach {
 test { useJUnitPlatform() }
 pmd {
     toolVersion = '7.9.0'
-    ruleSets = ['category/java/errorprone.xml']
+    ruleSets = []
+    ruleSetFiles = files('config/pmd/ruleset.xml')
     consoleOutput = true
 }
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand version: project.version }
+}
+
+tasks.register('checksumJar') {
+    dependsOn tasks.named('remapJar')
+    doLast {
+        def artifact = tasks.remapJar.archiveFile.get().asFile
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex()
+        new File(artifact.parentFile, artifact.name + '.sha256').text = "${digest}  ${artifact.name}\n"
+    }
+}
+tasks.named('build') { dependsOn tasks.named('checksumJar') }
+
+tasks.register('dependencyInventory') {
+    description = 'Write resolved Maven coordinates for vulnerability lookup.'
+    doLast {
+        def coordinates = configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts
+            .collect { it.moduleVersion.id }
+            .findAll { it.group != 'net.minecraft' && it.group != 'loom' }
+            .collect { [package: [name: "${it.group}:${it.name}", ecosystem: 'Maven'], version: it.version] }
+            .unique()
+        def destination = layout.buildDirectory.file('reports/security/dependencies.json').get().asFile
+        destination.parentFile.mkdirs()
+        destination.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([queries: coordinates]))
+    }
 }

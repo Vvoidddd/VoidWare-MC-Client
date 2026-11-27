@@ -12,6 +12,7 @@ public final class Criticals extends Module {
     @Override protected void onEnable() { running = true; }
     @Override protected void onDisable() { running = false; }
     @Override public void tick() {
+        if (dev.voidware.modules.movement.Freecam.camera() != null) return;
         var mc = Minecraft.getInstance();
         if (mc.screen == null && mc.options.keyAttack.isDown() && mc.crosshairPickEntity != null
                 && mc.player.onGround() && !mc.player.isInWater() && !mc.player.isPassenger()) {

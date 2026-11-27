@@ -13,12 +13,12 @@ public final class Fly extends ServerModule {
     public Fly() { super("fly", "Fly", "Grant local flight; double-tap Jump to fly. Restores abilities on disable.", Category.MOVEMENT); }
     @Override protected void update(ServerPlayer player) {
         var abilities = player.getAbilities();
-        if (savedPlayer != player) {
-            savedPlayer = player;
+        if (savedPlayer == null) {
             mayfly = abilities.mayfly;
             flying = abilities.flying;
             originalSpeed = abilities.getFlyingSpeed();
         }
+        savedPlayer = player;
         float wanted = speed.get().floatValue();
         if (!abilities.mayfly || abilities.getFlyingSpeed() != wanted) {
             abilities.mayfly = true;
