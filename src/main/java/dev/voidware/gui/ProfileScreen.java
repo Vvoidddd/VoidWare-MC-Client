@@ -14,7 +14,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.LoggerFactory;
 
-final class ProfileScreen extends Screen {
+final class ProfileScreen extends MenuScreen {
     private final Screen parent;
     private final ConfigManager config;
     private final Path root;
@@ -27,7 +27,7 @@ final class ProfileScreen extends Screen {
         this.parent = parent; this.config = config; this.root = root;
     }
 
-    @Override protected void init() {
+    @Override protected void layoutMenu() {
         span = Math.min(500, width - 24); left = (width - span) / 2;
         EditBox name = addRenderableWidget(new EditBox(font, left + 16, 65, span - 32, 22, Component.literal("Profile name")));
         name.setMaxLength(48); name.setValue(config.currentProfile());
@@ -73,7 +73,7 @@ final class ProfileScreen extends Screen {
         }
     }
 
-    @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+    @Override protected void renderMenu(GuiGraphics g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, width, height, 0xCC090A0E);
         Theme.surface(g, left, 14, span, height - 28, Theme.BACKGROUND, Theme.BORDER);
         Theme.heading(g, "Your profiles", left + 12, 26, 1.5f, Theme.TEXT);
@@ -84,7 +84,7 @@ final class ProfileScreen extends Screen {
             Theme.text(g, "Imports: config/voidware/imports/<name>.json", left + 12, 197, Theme.MUTED, span - 24);
             Theme.text(g, "Exports: config/voidware/exports/<name>.json", left + 12, 212, Theme.MUTED, span - 24);
         }
-        super.render(g, mouseX, mouseY, delta);
+        renderWidgets(g, mouseX, mouseY, delta);
     }
     @Override public void onClose() { minecraft.setScreen(parent); }
     @Override public boolean keyPressed(KeyEvent event) {

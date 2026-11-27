@@ -54,6 +54,15 @@ public final class HudManager {
         Minecraft mc = Minecraft.getInstance();
         var player = mc.player;
         var level = mc.level;
+        var profiles = dev.voidware.VoidWareClient.profiles();
+        put("Profile", "Profile  " + (profiles == null ? "unavailable" : profiles.currentProfile()));
+        put("Logo", "VOIDWARE");
+        put("Watermark", "VoidWare / 1.21.11");
+        put("Time", Objects.requireNonNull(java.time.LocalTime.now().withNano(0).toString()));
+        Runtime runtime = Runtime.getRuntime();
+        put("Memory", "Memory  " + (runtime.totalMemory() - runtime.freeMemory()) / 1_048_576 + " / " + runtime.maxMemory() / 1_048_576 + " MiB");
+        content.put("BindList", Objects.requireNonNull(modules.modules().stream().filter(m -> m.keybind().get() >= 0)
+                .<@NonNull String>map(m -> Objects.requireNonNull(m.name() + "  [" + m.keybind().get() + "]")).toList()));
         long now = System.nanoTime();
         while (!clicks.isEmpty() && now - clicks.peekFirst() > 1_000_000_000L) clicks.removeFirst();
         if (lastLevel == null && level != null) sessionStart = now;
@@ -65,15 +74,50 @@ public final class HudManager {
         List<@NonNull String> activeModules = new ArrayList<>();
         for (Module module : modules.modules()) if (module.active()) activeModules.add(module.name());
         content.put("Active modules", activeModules);
+        content.put("FeatureList", activeModules);
+        content.put("OnlineTime", Objects.requireNonNull(content.get("Session")));
         content.put("Keystrokes", Objects.requireNonNull(List.of(key("W", mc.options.keyUp.isDown()) + " " + key("A", mc.options.keyLeft.isDown())
                 + " " + key("S", mc.options.keyDown.isDown()) + " " + key("D", mc.options.keyRight.isDown()),
                 key("JUMP", mc.options.keyJump.isDown()) + " " + key("SNEAK", mc.options.keyShift.isDown()))));
         if (player == null || level == null) {
             for (String name : new @NonNull String[] {"Coordinates", "Direction", "Biome", "Armor", "Target", "World"})
                 content.put(name, Objects.requireNonNull(List.of(name + " • join a world")));
+            for (String name : new @NonNull String[] {"Name", "PlayerCount", "Weather", "IP", "Hunger", "Ping", "Durability",
+                    "Inventory", "Speed", "PotionEffects", "EntityList", "Position", "CrystalCounter"}) put(name, name + " • join a world");
             return;
         }
+        put("Name", player.getName().getString());
+        put("PlayerCount", "Players  " + player.connection.getOnlinePlayers().size());
+        put("Weather", level.isThundering() ? "Thunderstorm" : level.isRaining() ? "Rain" : "Clear weather");
+        var server = mc.getCurrentServer();
+        put("IP", server == null ? "Single-player" : server.ip);
+        put("Hunger", "Hunger  " + player.getFoodData().getFoodLevel() + " / 20");
+        var info = player.connection.getPlayerInfo(player.getUUID());
+        put("Ping", info == null ? "Ping unavailable" : "Ping  " + info.getLatency() + " ms");
+        var held = player.getMainHandItem();
+        put("Durability", held.isDamageableItem() ? "Durability  " + (held.getMaxDamage() - held.getDamageValue()) + " / " + held.getMaxDamage() : "Held item has no durability");
+        put("Speed", Objects.requireNonNull(String.format(Locale.ROOT, "Speed  %.2f blocks/s", player.getDeltaMovement().horizontalDistance() * 20)));
+        var inventory = new ArrayList<@NonNull String>();
+        int crystals = 0;
+        for (int slot = 0; slot < 36; slot++) {
+            var item = player.getInventory().getItem(slot);
+            if (item.is(net.minecraft.world.item.Items.END_CRYSTAL)) crystals += item.getCount();
+            if (!item.isEmpty()) inventory.add(item.getHoverName().getString() + " x" + item.getCount());
+        }
+        content.put("Inventory", inventory);
+        put("CrystalCounter", "Crystals  " + crystals);
+        content.put("PotionEffects", Objects.requireNonNull(player.getActiveEffects().stream().<@NonNull String>map(effect -> Objects.requireNonNull(
+                effect.getEffect().value().getDisplayName().getString() + " " + (effect.getAmplifier() + 1) + "  "
+                        + (effect.isInfiniteDuration() ? "∞" : effect.getDuration() / 20 + "s"))).toList()));
+        var entities = new LinkedHashMap<@NonNull String, @NonNull Integer>();
+        for (var entity : level.entitiesForRendering()) {
+            if (entity != player && entity.distanceToSqr(player) <= 4096)
+                entities.merge(entity.getType().getDescription().getString(), 1, Integer::sum);
+        }
+        content.put("EntityList", Objects.requireNonNull(entities.entrySet().stream().sorted(Map.Entry.comparingByKey())
+                .limit(12).<@NonNull String>map(entry -> Objects.requireNonNull(entry.getKey() + " x" + entry.getValue())).toList()));
         content.put("Coordinates", Objects.requireNonNull(List.of(Objects.requireNonNull(String.format(Locale.ROOT, "XYZ  %.1f  %.1f  %.1f", player.getX(), player.getY(), player.getZ())))));
+        content.put("Position", Objects.requireNonNull(content.get("Coordinates")));
         content.put("Direction", Objects.requireNonNull(List.of("Facing " + player.getDirection().getName())));
         content.put("Biome", Objects.requireNonNull(List.of(Objects.requireNonNull(level.getBiome(player.blockPosition()).unwrapKey()
                 .map(key -> key.identifier().getPath().replace('_', ' ')).orElse("Unknown biome")))));
@@ -91,17 +135,18 @@ public final class HudManager {
     }
 
     private static String key(String name, boolean pressed) { return pressed ? "[" + name + "]" : name; }
+    private void put(String name, String value) { content.put(name, Objects.requireNonNull(List.of(value))); }
 
     public void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (!layout.enabled() || mc.player == null || mc.options.hideGui || mc.screen instanceof HudEditorScreen) return;
-        draw(g, false);
+        draw(g, null);
     }
 
-    void draw(GuiGraphics g, boolean preview) {
+    void draw(GuiGraphics g, @Nullable String selected) {
         for (var entry : layout.widgets().entrySet()) {
             HudLayout.Widget widget = Objects.requireNonNull(entry.getValue());
-            if (!widget.visible && !preview) continue;
+            if (!widget.visible && !Objects.requireNonNull(entry.getKey()).equals(selected)) continue;
             Bounds bounds = bounds(Objects.requireNonNull(entry.getKey()), g.guiWidth(), g.guiHeight());
             g.pose().pushMatrix();
             g.pose().translate(bounds.x(), bounds.y());
@@ -110,10 +155,12 @@ public final class HudManager {
             int w = (int) (bounds.width() / widget.scale);
             int h = (int) (bounds.height() / widget.scale);
             Theme.panel(g, 0, 0, w, h, widget.opacity << 24 | 0x14101F);
-            if (preview) g.renderOutline(0, 0, w, h, widget.visible ? Theme.ACCENT : Theme.MUTED);
+            if (selected != null) g.renderOutline(0, 0, w, h, widget.visible ? Theme.ACCENT : Theme.MUTED);
             var font = Minecraft.getInstance().font;
-            for (int i = 0; i < lines.size(); i++) {
-                String line = Objects.requireNonNull(lines.get(i));
+            int count = Math.min(lines.size(), Math.max(1, (h - 8) / 11));
+            for (int i = 0; i < count; i++) {
+                String value = i == count - 1 && lines.size() > count ? "… +" + (lines.size() - count + 1) + " lines" : Objects.requireNonNull(lines.get(i));
+                String line = font.plainSubstrByWidth(value, Math.max(1, w - 12));
                 int x = switch (widget.alignment) {
                     case LEFT -> 6;
                     case CENTER -> (w - font.width(line)) / 2;
@@ -137,6 +184,8 @@ public final class HudManager {
         List<@NonNull String> lines = lines(name);
         int w = (int) Math.ceil((lines.stream().mapToInt(font::width).max().orElse(70) + 12) * widget.scale);
         int h = (int) Math.ceil((lines.size() * 11 + 8) * widget.scale);
+        w = Math.min(w, Math.max(1, screenWidth - 8));
+        h = Math.min(h, Math.max(1, screenHeight - 8));
         return new Bounds(widget.screenX(screenWidth, w), widget.screenY(screenHeight, h), w, h);
     }
 

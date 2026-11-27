@@ -60,6 +60,14 @@ public final class HudLayout {
             widget.visible = i < 2;
             widgets.put(names[i], widget);
         }
+        @NonNull String[] extra = {"Name", "Profile", "PlayerCount", "Weather", "BindList", "IP", "Memory", "Hunger",
+                "Logo", "Watermark", "Ping", "Time", "Durability", "Inventory", "OnlineTime", "Speed",
+                "PotionEffects", "EntityList", "Position", "FeatureList", "CrystalCounter"};
+        for (int i = 0; i < extra.length; i++) {
+            Widget widget = new Widget(.15 + (i / 7) * .3, .03 + (i % 7) * .13);
+            widget.visible = false;
+            widgets.put(extra[i], widget);
+        }
     }
 
     public Map<@NonNull String, @NonNull Widget> widgets() { return Objects.requireNonNull(java.util.Collections.unmodifiableMap(widgets)); }

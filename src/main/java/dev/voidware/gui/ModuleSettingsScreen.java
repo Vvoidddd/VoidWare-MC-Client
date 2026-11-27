@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import org.jspecify.annotations.Nullable;
 
-final class ModuleSettingsScreen extends Screen {
+final class ModuleSettingsScreen extends MenuScreen {
     private final Screen parent;
     private final Module module;
     private final Runnable save;
@@ -43,7 +43,7 @@ final class ModuleSettingsScreen extends Screen {
         if (!settings.contains(module.keybind())) settings.addFirst(module.keybind());
     }
 
-    @Override protected void init() {
+    @Override protected void layoutMenu() {
         span = Math.min(width - 24, 520);
         left = (width - span) / 2;
         top = 24;
@@ -92,7 +92,7 @@ final class ModuleSettingsScreen extends Screen {
         }));
     }
 
-    @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+    @Override protected void renderMenu(GuiGraphics g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, width, height, 0xCC090A0E);
         Theme.surface(g, left, top, span, height - 40, Theme.BACKGROUND, Theme.BORDER);
         Theme.heading(g, module.name(), left + 14, top + 10, 1.35f, Theme.TEXT);
@@ -104,7 +104,7 @@ final class ModuleSettingsScreen extends Screen {
         }
         Theme.text(g, error.isEmpty() ? "Scroll for more  ·  Changes save automatically" : error,
                 left + 12, height - 57, error.isEmpty() ? Theme.MUTED : 0xFFFFA9BD, span - 24);
-        super.render(g, mouseX, mouseY, delta);
+        renderWidgets(g, mouseX, mouseY, delta);
     }
 
     @Override public boolean keyPressed(KeyEvent event) {

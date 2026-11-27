@@ -17,7 +17,7 @@ test('catalog covers all actual modules and their setting IDs', () => {
     assert.ok(module, match[1]); assert.equal(module.name, match[2]); assert.equal(module.description, match[3]); assert.equal(module.category.toUpperCase(), match[4]);
     assert.deepEqual(module.settings.map(s => s.id), [...java.matchAll(/new \w+Setting\("([^"]+)"/g)].map(m => m[1]));
   }
-  assert.equal(modules.length, 31); assert.deepEqual(modules.map(m => m.id).sort(), actual.sort());
+  assert.equal(modules.length, 36); assert.deepEqual(modules.map(m => m.id).sort(), actual.sort());
   assert.equal(matchingModules('Combat', '').length, 4);
   assert.equal(matchingModules('All modules', ' SPEED ').length, 2);
   assert.equal(matchingModules('Misc', '').length, 0);
@@ -50,10 +50,10 @@ test('click through search, toggles, every settings panel, profiles, HUD, and ke
   const key = (node, key, code = key) => node.dispatchEvent(new window.KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true }));
   const dialog = doc.querySelector('dialog');
   const close = () => clickText('Close', dialog);
-  assert.equal(doc.querySelectorAll('.demo-card').length, 31);
+  assert.equal(doc.querySelectorAll('.demo-card').length, 36);
   clickText('Combat4'); assert.equal(doc.querySelectorAll('.demo-card').length, 4);
   clickText('Misc0'); assert.match(doc.querySelector('.demo-empty').textContent, /No Misc modules/);
-  clickText('All modules31');
+  clickText('All modules36');
   input(byLabel('Search demo modules'), 'autoclicker'); assert.equal(doc.querySelectorAll('.demo-card').length, 1);
   byLabel('Enable AutoClicker').click(); assert.equal(byLabel('Enable AutoClicker').getAttribute('aria-checked'), 'true');
   byLabel('AutoClicker settings').click(); input(dialog.querySelector('input[type=range]'), '14');
@@ -78,8 +78,8 @@ test('click through search, toggles, every settings panel, profiles, HUD, and ke
   assert.equal(JSON.parse(localStorage.getItem('voidware-menu-preview-v1')).state.hud[0].x, 1);
   const visibility = byLabel('Widget visible'); visibility.checked = false; visibility.dispatchEvent(new window.Event('input')); assert.equal(widget.style.opacity, '0.35'); close();
   key(doc.querySelector('#menu-demo'), 'Shift', 'ShiftRight'); assert.ok(doc.querySelector('.demo-closed'));
-  clickText('Open menu'); assert.equal(doc.querySelectorAll('.demo-card').length, 31);
+  clickText('Open menu'); assert.equal(doc.querySelectorAll('.demo-card').length, 36);
   key(doc.querySelector('#menu-demo'), 'Escape'); assert.ok(doc.querySelector('.demo-closed'));
-  doc.querySelector('#demo-reset').click(); assert.equal(doc.querySelectorAll('.demo-card').length, 31);
+  doc.querySelector('#demo-reset').click(); assert.equal(doc.querySelectorAll('.demo-card').length, 36);
   delete globalThis.document; delete globalThis.localStorage; delete globalThis.ResizeObserver; window.close();
 });

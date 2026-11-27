@@ -22,7 +22,7 @@ import org.lwjgl.glfw.GLFW;
 import org.slf4j.LoggerFactory;
 import org.jspecify.annotations.Nullable;
 
-public final class ClickGuiScreen extends Screen {
+public final class ClickGuiScreen extends MenuScreen {
     private final ModuleManager modules;
     private final ConfigManager config;
     private final HudManager hud;
@@ -40,9 +40,9 @@ public final class ClickGuiScreen extends Screen {
     }
     public ClickGuiScreen parent(@Nullable Screen parent) { this.parent = parent; return this; }
 
-    @Override protected void init() {
+    @Override protected void layoutMenu() {
         panelWidth = Math.min(780, width - 16);
-        panelHeight = Math.min(470, height - 16);
+        panelHeight = Math.min(400, height - 32);
         left = (width - panelWidth) / 2; top = (height - panelHeight) / 2;
         compact = panelWidth < 540 || panelHeight < 310;
         sidebar = compact ? 100 : 140;
@@ -95,7 +95,8 @@ public final class ClickGuiScreen extends Screen {
     private List<@NonNull Module> filtered() {
         String needle = query.toLowerCase(Locale.ROOT);
         return Objects.requireNonNull(modules.modules().stream().filter(m -> category == null || m.category() == category)
-                .filter(m -> (m.name() + " " + m.description()).toLowerCase(Locale.ROOT).contains(needle)).toList());
+                .filter(m -> (m.name() + " " + m.description()).toLowerCase(Locale.ROOT).contains(needle))
+                .sorted(java.util.Comparator.comparing(Module::name, String.CASE_INSENSITIVE_ORDER)).toList());
     }
     private int visibleRows() { return Math.max(1, (top + panelHeight - 31 - listTop) / stride); }
     private int capacity() { return visibleRows() * columns; }
@@ -128,7 +129,7 @@ public final class ClickGuiScreen extends Screen {
         }
     }
 
-    @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+    @Override protected void renderMenu(GuiGraphics g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, width, height, 0xB308090D);
         Theme.panel(g, left + 4, top + 7, panelWidth, panelHeight, 0x55000000);
         Theme.surface(g, left, top, panelWidth, panelHeight, Theme.BACKGROUND, Theme.BORDER);
@@ -159,7 +160,12 @@ public final class ClickGuiScreen extends Screen {
                     module.enabled() ? 0xFF665180 : hovered ? 0xFF4A465D : Theme.BORDER);
             if (!compact) Theme.icon(g, x + 11, y + 11, module.category().ordinal(), module.enabled() ? Theme.ACCENT : Theme.MUTED);
             Theme.text(g, module.name(), x + (compact ? 10 : 30), y + 11, Theme.TEXT, cardWidth - (compact ? 57 : 80));
-            Theme.text(g, module.description(), x + 10, y + (compact ? 27 : 32), Theme.MUTED, cardWidth - (compact ? 81 : 20));
+            if (compact) Theme.text(g, module.description(), x + 10, y + 27, Theme.MUTED, cardWidth - 81);
+            else {
+                var description = font.split(Theme.text(module.description()), cardWidth - 20);
+                for (int line = 0; line < Math.min(2, description.size()); line++)
+                    g.drawString(font, Objects.requireNonNull(description.get(line)), x + 10, y + 30 + line * 11, Theme.MUTED, false);
+            }
             if (!compact) {
                 String state = module.active() ? "ACTIVE" : module.enabled() ? "WAITING FOR WORLD" : titleCase(module.category());
                 Theme.text(g, state, x + 11, y + 60, module.active() ? Theme.GREEN : module.enabled() ? Theme.ACCENT : Theme.MUTED, cardWidth - 92);
@@ -181,7 +187,7 @@ public final class ClickGuiScreen extends Screen {
         Theme.text(g, "RSHIFT / ESC", left + 15, top + panelHeight - 16, Theme.MUTED, sidebar - 25);
         String status = error.isEmpty() ? hud.context().status() + "  ·  " + config.currentProfile() : error;
         Theme.text(g, status, contentX, top + panelHeight - 18, error.isEmpty() ? Theme.MUTED : 0xFFFFA9BD, contentWidth);
-        super.render(g, mouseX, mouseY, delta);
+        renderWidgets(g, mouseX, mouseY, delta);
     }
     @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
         scroll -= (int) Math.signum(vertical); refreshRows(); return true;

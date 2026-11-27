@@ -59,7 +59,7 @@ final class HudEditorScreen extends Screen {
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, width, height, 0x55090710);
-        hud.draw(g, true);
+        hud.draw(g, names.get(selected));
         var bounds = hud.bounds(Objects.requireNonNull(names.get(selected)), width, height);
         g.renderOutline(bounds.x() - 2, bounds.y() - 2, bounds.width() + 4, bounds.height() + 4, 0xFFFFFFFF);
         Theme.panel(g, 6, height - 87, width - 12, 81, Theme.BACKGROUND);
@@ -72,6 +72,7 @@ final class HudEditorScreen extends Screen {
         if (super.mouseClicked(event, doubleClick)) return true;
         if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT || event.y() >= height - 87) return false;
         for (int i = names.size() - 1; i >= 0; i--) {
+            if (i != selected && !Objects.requireNonNull(hud.layout().widgets().get(names.get(i))).visible) continue;
             var bounds = hud.bounds(Objects.requireNonNull(names.get(i)), width, height);
             if (bounds.contains(event.x(), event.y())) {
                 selected = i; dragging = true; dragX = event.x() - bounds.x(); dragY = event.y() - bounds.y();

@@ -415,4 +415,58 @@ export const modules = [
     "category": "Render",
     "settings": []
   }
+,
+{
+  "id": "auto_tool",
+  "name": "AutoTool",
+  "description": "Select the fastest hotbar tool for the block you are mining.",
+  "category": "Player",
+  "settings": []
+},
+{
+  "id": "auto_walk",
+  "name": "AutoWalk",
+  "description": "Hold forward automatically; pause while a screen is open.",
+  "category": "Movement",
+  "settings": []
+},
+{
+  "id": "armor_alert",
+  "name": "ArmorAlert",
+  "description": "Warn when equipped armor is nearly broken, at most once every 15 seconds.",
+  "category": "Player",
+  "settings": [
+    {
+      "id": "threshold",
+      "name": "Durability warning %",
+      "type": "Integer",
+      "value": 15,
+      "min": 1,
+      "max": 90
+    }
+  ]
+},
+{
+  "id": "rotation_lock",
+  "name": "RotationLock",
+  "description": "Keep the view at the direction captured when enabled.",
+  "category": "Movement",
+  "settings": []
+},
+{
+  "id": "zoom",
+  "name": "Zoom",
+  "description": "Magnify the view without changing your saved field of view.",
+  "category": "Render",
+  "settings": [
+    {
+      "id": "magnification",
+      "name": "Magnification",
+      "type": "Number",
+      "value": 3,
+      "min": 1,
+      "max": 10
+    }
+  ]
+}
 ];

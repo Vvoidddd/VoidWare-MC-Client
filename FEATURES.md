@@ -8,7 +8,7 @@ Blocked. Implemented does not mean gameplay has been verified.
 | Module registry, lifecycle, offline restrictions, keybind edges | Tested | Core JUnit tests; live multiplayer transition still unverified |
 | Eight setting types, profiles, imports, backups, recovery, world bindings | Tested | Core JUnit tests including hostile and oversized JSON |
 | Custom home screen and ClickGUI | Verified in Minecraft | Wide/compact screenshots; Right Shift opens/closes, Escape returns; search/settings/profile interaction checks still partial |
-| HUD/editor with 11 widgets | Tested / Implemented | Layout persistence/validation tested; live drawing unverified |
+| HUD/editor with 32 widgets | Tested / Implemented | Layout persistence/validation tested; live drawing unverified |
 | AutoClicker, Criticals, Target Assist, Attack Cooldown | Implemented | Target Assist selects mobs, never players; hold Attack |
 | Speed, Step, Fly, NoFall | Runtime checks passed | Integrated-server attribute changes, flight grant/restoration, fall-damage prevention; actual movement and shutdown cases need further coverage |
 | Sprint, Jesus, SafeWalk | Implemented | Jesus provides water buoyancy, not lava walking; movement behavior remains unverified |
@@ -39,3 +39,18 @@ body interactions must remain blocked. Quit/rejoin with Fly enabled, then disabl
 verify abilities restored. Publish a disposable world to LAN and confirm automation
 deactivates; join a test external server and confirm all local-only modules stay inactive.
 Test Xray enable/disable chunk rebuilds and shader/resource-pack compatibility separately.
+
+## Expansion update 1
+
+| Feature | Status | Evidence / limits |
+|---|---|---|
+| Independent menu density | Verified in Minecraft | High GUI scale keeps all seven navigation entries and two columns; transformed toggle hit target tested; settings/profile screens share the transform |
+| AutoTool | Runtime check passed | Selects iron pickaxe over stick for stone in a disposable world; skips near-broken tools |
+| AutoWalk | Runtime cleanup checked | Forward key activates and is released by panic; private-world scope |
+| RotationLock | Runtime check passed | Captured yaw/pitch restored after manual change |
+| Zoom | Implemented / lifecycle checked | FOV return hook loads in Minecraft; original options unchanged; visual magnification still needs targeted comparison |
+| ArmorAlert | Implemented | Configurable threshold and 15-second warning limit; live warning still unverified |
+| 13 local commands | Implemented / partial runtime checks | Bind, invalid key/angle rejection, toggle, panic and reset tested; `/vw help` lists commands |
+| 21 additional optional HUD widgets | Implemented / persistence tested | 32 total; new widgets hidden by default; large lists clipped to screen; individual live data displays still need visual checks |
+
+[Full requested expansion tracker](docs/FEATURE-ROADMAP.md): planned work is explicitly separate from shipped controls.

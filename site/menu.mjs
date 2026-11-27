@@ -1,13 +1,13 @@
 import { modules } from './menu-data.mjs';
 
 export const categories = ['Combat', 'Movement', 'Player', 'World', 'Render', 'Misc'];
-export const widgetNames = ['FPS', 'Coordinates', 'Direction', 'Biome', 'Keystrokes', 'CPS', 'Session', 'Active modules', 'Armor', 'Target', 'World'];
+export const widgetNames = ['FPS', 'Coordinates', 'Direction', 'Biome', 'Keystrokes', 'CPS', 'Session', 'Active modules', 'Armor', 'Target', 'World', 'Name', 'Profile', 'PlayerCount', 'Weather', 'BindList', 'IP', 'Memory', 'Hunger', 'Logo', 'Watermark', 'Ping', 'Time', 'Durability', 'Inventory', 'OnlineTime', 'Speed', 'PotionEffects', 'EntityList', 'Position', 'FeatureList', 'CrystalCounter'];
 export function freshState() {
   return { enabled: [], settings: Object.fromEntries(modules.map(m => [m.id, Object.fromEntries([...m.settings.map(s => [s.id, s.value]), ['keybind', 'Unbound']])])),
     hud: widgetNames.map((name, i) => ({ name, visible: i < 2, x: i < 7 ? .02 : .65, y: .04 + (i % 7) * .12, color: '#dfd4f8', scale: 1 })) };
 }
 export function matchingModules(category, query) {
-  return modules.filter(m => (category === 'All modules' || m.category === category) && `${m.name} ${m.description}`.toLowerCase().includes(query.trim().toLowerCase()));
+  return modules.filter(m => (category === 'All modules' || m.category === category) && `${m.name} ${m.description}`.toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => a.name.localeCompare(b.name));
 }
 // Saved browser data is untrusted: copy only known fields and valid values.
 export function restoreProfile(raw) {

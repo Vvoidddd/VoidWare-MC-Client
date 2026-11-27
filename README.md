@@ -18,7 +18,7 @@ No GitHub sign-in is required. The site includes a SHA-256 checksum and links to
 exact source commit and build checks for that download.
 
 [Try the interactive menu](https://vvoidddd.github.io/VoidWare-MC-Client/#menu-demo)
-before installing: browse all 31 modules, change settings, arrange HUD widgets, and
+before installing: browse all 36 modules, change settings, arrange HUD widgets, and
 save demo profiles in your browser. This previews the interface; it does not run
 Minecraft or change your installed client.
 
@@ -81,3 +81,13 @@ The Windows installer workflow creates development artifacts after its own build
 installation tests. An installer artifact does not indicate a clean vulnerability scan
 or completed in-game verification. See [feature status](FEATURES.md),
 [security findings](SECURITY-DEPENDENCIES.md) and [development notes](DEVELOPMENT.md).
+
+## Expansion updates
+
+The menu now uses its own display density, independent of Minecraft's GUI scale, with a persistent category sidebar and two-column cards on ordinary desktop windows. Right Shift toggles it; Esc goes back.
+
+Update 1 adds AutoTool, AutoWalk, ArmorAlert, RotationLock and Zoom, plus 21 optional HUD widgets (32 total). New widgets start hidden; the editor previews only visible widgets and the selected widget.
+
+Local commands use `/vw` (or `/voidware`): `help`, `modules`, `toggle <module>`, `bind <module_id> <key|NONE>`, `panic`, `coords`, `clear`, `credits`, `openfolder`, `reload`, `reset <module>`, `yaw <angle>`, `pitch <angle>`. For example: `/vw bind zoom C`. Commands are handled locally. AutoTool and AutoWalk retain the private-world gameplay scope.
+
+The full requested expansion is tracked in [FEATURE-ROADMAP.md](docs/FEATURE-ROADMAP.md). Planned entries are not shipped features.

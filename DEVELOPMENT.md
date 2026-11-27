@@ -63,3 +63,7 @@ SHA-256 before upload. No frontend build framework or JavaScript runtime is requ
 Run `tools/scan-dependencies.ps1 -SelfTest` for the exact-match dependency regression
 gate checks, then `tools/scan-dependencies.ps1` for the live OSV query. The dated
 Minecraft 1.21.11 baseline is development-only; `-Strict` is the release assessment.
+
+## Expansion regression checks
+
+`./gradlew build runClientGameTest` checks independent menu scaling, two-column navigation at high Minecraft GUI scale, transformed toggle clicks, AutoTool selection, command validation, AutoWalk cleanup and RotationLock in a disposable world. `npm test` in `tools/site-tests` checks the matching browser catalog and controls. The full staged feature list is in `docs/FEATURE-ROADMAP.md`; only present features belong in the interactive catalog.

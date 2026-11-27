@@ -38,6 +38,7 @@ public final class VoidWareClient implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         GameplayModules.register(MODULES);
+        ClientCommands.register();
         MODULES.register(new Nuker());
         MODULES.register(new VeinMiner());
         MODULES.register(new Scaffold());
@@ -107,6 +108,7 @@ public final class VoidWareClient implements ClientModInitializer {
     }
 
     public static ModuleManager modules() { return MODULES; }
+    public static @Nullable ConfigManager profiles() { return config; }
     public static double espRangeSquared() {
         var esp = entityEsp;
         double range = esp == null ? 64 : esp.range.get();

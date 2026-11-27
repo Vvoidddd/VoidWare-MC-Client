@@ -27,5 +27,10 @@ public final class GameplayModules {
         manager.register(new InventoryMove());
         manager.register(new AutoRespawn());
         manager.register(new FastPlace());
+        manager.register(new AutoTool());
+        manager.register(new AutoWalk());
+        manager.register(new ArmorAlert());
+        manager.register(new RotationLock());
+        manager.register(new dev.voidware.modules.render.Zoom());
     }
 }

@@ -29,6 +29,33 @@ public final class VoidWareClientChecks implements FabricClientGameTest {
         context.waitForScreen(ClickGuiScreen.class);
         assertControlsVisible(context);
         context.takeScreenshot("voidware-modules");
+        // Reproduce the user's high GUI scale: the menu must retain all categories and two columns.
+        context.runOnClient(mc -> { mc.options.guiScale().set(4); mc.resizeDisplay(); });
+        context.waitTicks(3);
+        assertControlsVisible(context);
+        context.runOnClient(mc -> {
+            var screen = mc.screen;
+            long categories = screen.children().stream().filter(w -> w instanceof dev.voidware.gui.Theme.NavigationButton).count();
+            if (categories != 7) throw new AssertionError("GUI scale hid categories: " + categories);
+            var buttons = screen.children().stream().filter(w -> w instanceof dev.voidware.gui.Theme.Toggle)
+                    .map(w -> (dev.voidware.gui.Theme.Toggle) w).toList();
+            if (buttons.size() < 4 || buttons.get(0).getY() != buttons.get(1).getY())
+                throw new AssertionError("Menu lost two-column layout");
+            var toggle = buttons.stream().filter(button -> button.getMessage().getString().startsWith("Attack Cooldown")).findFirst().orElseThrow();
+            double scale = Math.clamp(mc.getWindow().getHeight() / 480.0, 1, 2) / mc.getWindow().getGuiScale();
+            boolean before = VoidWareClient.modules().get("attack_cooldown").enabled();
+            var event = new net.minecraft.client.input.MouseButtonEvent((toggle.getX() + 8) * scale,
+                    (toggle.getY() + 8) * scale, new net.minecraft.client.input.MouseButtonInfo(0, 0));
+            screen.mouseClicked(event, false);
+            screen.mouseReleased(event);
+            if (before == VoidWareClient.modules().get("attack_cooldown").enabled())
+                throw new AssertionError("Scaled toggle hit target missed");
+            screen.mouseClicked(event, false);
+            screen.mouseReleased(event);
+        });
+        context.takeScreenshot("voidware-modules-high-gui-scale");
+        context.runOnClient(mc -> { mc.options.guiScale().set(2); mc.resizeDisplay(); });
+
         context.getInput().pressKey(GLFW.GLFW_KEY_RIGHT_SHIFT);
         context.waitForScreen(VoidTitleScreen.class);
         context.getInput().resizeWindow(854, 480);
@@ -47,12 +74,51 @@ public final class VoidWareClientChecks implements FabricClientGameTest {
             world.getServer().runOnServer(server -> {
                 var player = server.getPlayerList().getPlayers().getFirst();
                 player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK));
+                player.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE));
+                player.level().setBlockAndUpdate(player.blockPosition().offset(2, 0, 0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
                 player.level().setWeatherParameters(0, 6000, true, false);
                 var pig = net.minecraft.world.entity.EntityType.PIG.create(player.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
                 if (pig == null) throw new AssertionError("Test entity creation failed");
                 pig.setPos(player.position().add(2, 0, 2));
                 player.level().addFreshEntity(pig);
                 player.level().setBlockAndUpdate(player.blockPosition().offset(3, 0, 3), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            });
+            context.waitTicks(5);
+            context.runOnClient(mc -> {
+                var previousHit = mc.hitResult;
+                var target = mc.player.blockPosition().offset(2, 0, 0);
+                mc.player.getInventory().setSelectedSlot(0);
+                mc.hitResult = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(target), net.minecraft.core.Direction.UP, target, false);
+                mc.options.keyAttack.setDown(true);
+                try {
+                    VoidWareClient.modules().get("auto_tool").tick();
+                    if (mc.player.getInventory().getSelectedSlot() != 1) throw new AssertionError("AutoTool did not select pickaxe for stone");
+                } finally { mc.options.keyAttack.setDown(false); mc.hitResult = previousHit; }
+                if (ClientCommands.execute("bind zoom C") != 1 || VoidWareClient.modules().get("zoom").keybind().get() != GLFW.GLFW_KEY_C)
+                    throw new AssertionError("Bind command failed");
+                if (ClientCommands.execute("bind zoom RIGHT_SHIFT") != 0 || ClientCommands.execute("pitch NaN") != 0)
+                    throw new AssertionError("Invalid command arguments accepted");
+                ClientCommands.execute("toggle zoom");
+                ClientCommands.execute("toggle auto_walk");
+            });
+            context.waitTicks(3);
+            context.runOnClient(mc -> {
+                if (!VoidWareClient.active("zoom") || !mc.options.keyUp.isDown()) throw new AssertionError("Utility activation failed");
+                ClientCommands.execute("panic");
+                if (mc.options.keyUp.isDown() || VoidWareClient.modules().modules().stream().anyMatch(dev.voidware.core.Module::active))
+                    throw new AssertionError("Panic did not release movement and modules");
+                ClientCommands.execute("reset zoom");
+                if (VoidWareClient.modules().get("zoom").keybind().get() != -1) throw new AssertionError("Reset did not clear bind");
+                mc.player.setYRot(35); mc.player.setXRot(12);
+                VoidWareClient.modules().get("rotation_lock").setEnabled(true);
+            });
+            context.waitTicks(2);
+            context.runOnClient(mc -> { mc.player.setYRot(80); mc.player.setXRot(45); });
+            context.waitTicks(2);
+            context.runOnClient(mc -> {
+                if (mc.player.getYRot() != 35 || mc.player.getXRot() != 12) throw new AssertionError("Rotation lock failed");
+                VoidWareClient.modules().disableAll();
             });
             context.getInput().pressKey(GLFW.GLFW_KEY_RIGHT_SHIFT);
             context.waitForScreen(ClickGuiScreen.class);

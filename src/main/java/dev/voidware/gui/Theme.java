@@ -100,7 +100,7 @@ public final class Theme {
                     isFocused() ? ACCENT : selected ? 0xFF6C558C : BORDER);
             var font = Minecraft.getInstance().font;
             Component label = text(font.substrByWidth(text(getMessage().getString()), width - 10).getString());
-            g.drawCenteredString(font, label, getX() + width / 2, getY() + (height - 9) / 2, active ? TEXT : MUTED);
+            g.drawString(font, label, getX() + (width - font.width(label)) / 2, getY() + (height - 9) / 2, active ? TEXT : MUTED, false);
         }
         @Override public void onClick(MouseButtonEvent event, boolean doubleClick) { action.run(); }
         @Override public boolean keyPressed(KeyEvent event) {

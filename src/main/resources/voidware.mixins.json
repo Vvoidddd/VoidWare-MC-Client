@@ -4,7 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "KeyboardMixin", "MouseMixin", "TitleScreenMixin", "MenuThemeMixin", "MenuBackgroundMixin",
-    "EntityGlowMixin", "XrayStateMixin", "XrayFaceMixin", "FullbrightMixin",
+    "EntityGlowMixin", "XrayStateMixin", "XrayFaceMixin", "FullbrightMixin", "ZoomMixin",
     "gameplay.SafeWalkMixin", "gameplay.NoFallMixin", "gameplay.AttackMixin",
     "gameplay.FreecamInputMixin", "gameplay.FreecamTurnMixin", "gameplay.FreecamActionMixin",
     "gameplay.MinecraftAccessor"
