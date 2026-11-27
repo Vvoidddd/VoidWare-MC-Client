@@ -9,6 +9,8 @@ import org.lwjgl.glfw.GLFW;
 public final class VoidWareClientChecks implements FabricClientGameTest {
     @Override public void runTest(ClientGameTestContext context) {
         context.waitForScreen(VoidTitleScreen.class);
+        // Tick handlers must tolerate absent world/player state during disconnects and startup.
+        context.runOnClient(mc -> VoidWareClient.modules().modules().forEach(dev.voidware.core.Module::tick));
         context.getInput().resizeWindow(1280, 720);
         context.runOnClient(mc -> { mc.options.guiScale().set(2); mc.resizeDisplay(); });
         context.waitTicks(10);

@@ -7,18 +7,19 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class ModuleManager {
-    private static final Logger LOGGER = LoggerFactory.getLogger(ModuleManager.class);
-    private final Map<String, Module> modules = new LinkedHashMap<>();
+    private static final Logger LOGGER = Objects.requireNonNull(LoggerFactory.getLogger(ModuleManager.class));
+    private final Map<String, @NonNull Module> modules = new LinkedHashMap<>();
     private final Set<Integer> pressed = new HashSet<>();
     public void register(Module module) {
         Objects.requireNonNull(module);
         if (modules.putIfAbsent(module.id(), module) != null) throw new IllegalArgumentException("Duplicate module " + module.id());
     }
-    public List<Module> modules() { return List.copyOf(modules.values()); }
+    public List<@NonNull Module> modules() { return Objects.requireNonNull(List.copyOf(modules.values())); }
     public @Nullable Module get(String id) { return modules.get(id); }
     public void tick(WorldContext context) {
         for (Module module : modules.values()) {

@@ -4,7 +4,6 @@ import dev.voidware.config.ConfigManager;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Objects;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -39,7 +38,7 @@ final class ProfileScreen extends Screen {
         })));
         addRenderableWidget(new Theme.Button(left + 20 + w, 102, w, 25, "Load", () -> run(() -> config.load(safeName(name)))));
         addRenderableWidget(new Theme.Button(left + 28 + w * 2, 102, w, 25, "Next profile", () -> run(() -> {
-            List<String> profiles = config.profiles();
+            var profiles = config.profiles();
             if (!profiles.isEmpty()) name.setValue(Objects.requireNonNull(profiles.get((profiles.indexOf(name.getValue()) + 1) % profiles.size())));
         })));
         addRenderableWidget(new Theme.Button(left + 12, 137, w, 25, "Import JSON", () -> run(() ->

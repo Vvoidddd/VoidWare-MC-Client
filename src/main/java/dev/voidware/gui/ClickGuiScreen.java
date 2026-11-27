@@ -92,7 +92,7 @@ public final class ClickGuiScreen extends Screen {
         return text.charAt(0) + text.substring(1).toLowerCase(Locale.ROOT);
     }
     private void select(@Nullable Category value) { category = value; scroll = 0; rebuildWidgets(); }
-    private List<Module> filtered() {
+    private List<@NonNull Module> filtered() {
         String needle = query.toLowerCase(Locale.ROOT);
         return Objects.requireNonNull(modules.modules().stream().filter(m -> category == null || m.category() == category)
                 .filter(m -> (m.name() + " " + m.description()).toLowerCase(Locale.ROOT).contains(needle)).toList());
@@ -104,12 +104,12 @@ public final class ClickGuiScreen extends Screen {
 
     private void refreshRows() {
         rows.forEach(this::removeWidget); rows.clear();
-        List<Module> list = filtered();
+        var list = filtered();
         int totalRows = (list.size() + columns - 1) / columns;
         scroll = Math.clamp(scroll, 0, Math.max(0, totalRows - visibleRows()));
         int start = scroll * columns;
         for (int i = start; i < Math.min(list.size(), start + capacity()); i++) {
-            Module module = list.get(i);
+            Module module = Objects.requireNonNull(list.get(i));
             int x = cardX(i - start), y = cardY(i - start);
             var toggle = new Theme.Toggle(x + cardWidth - 41, y + 8, module.name(), module::enabled,
                     () -> { module.toggle(); save(); });
@@ -144,7 +144,7 @@ public final class ClickGuiScreen extends Screen {
         Theme.surface(g, searchBoxX, searchBoxY, searchWidth, 27, 0xFF171820, Theme.BORDER);
         g.renderOutline(searchBoxX + 9, searchBoxY + 8, 6, 6, Theme.MUTED);
         Theme.line(g, searchBoxX + 14, searchBoxY + 13, searchBoxX + 18, searchBoxY + 17, 1, Theme.MUTED);
-        List<Module> list = filtered();
+        var list = filtered();
         if (!compact) {
             Theme.text(g, list.size() + " modules", contentX, top + 74, Theme.MUTED);
             String active = modules.modules().stream().filter(module -> module.active()).count() + " active";
@@ -152,7 +152,7 @@ public final class ClickGuiScreen extends Screen {
         }
         int start = scroll * columns;
         for (int i = start; i < Math.min(list.size(), start + capacity()); i++) {
-            Module module = list.get(i);
+            Module module = Objects.requireNonNull(list.get(i));
             int x = cardX(i - start), y = cardY(i - start);
             boolean hovered = mouseX >= x && mouseX < x + cardWidth && mouseY >= y && mouseY < y + stride - 8;
             Theme.surface(g, x, y, cardWidth, stride - 8, hovered ? 0xFF22232D : Theme.PANEL,

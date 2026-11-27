@@ -1,7 +1,8 @@
 package dev.voidware.setting;
 import com.google.gson.JsonPrimitive;
+import org.jspecify.annotations.NonNull;
 
-public final class NumberSetting extends Setting<Double> {
+public final class NumberSetting extends Setting<@NonNull Double> {
     private final double min;
     private final double max;
     public NumberSetting(String id, String name, double value, double min, double max) {

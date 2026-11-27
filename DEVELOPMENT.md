@@ -20,6 +20,13 @@ Milestones: build and settings/module/configuration tests; offline gameplay modu
 ClickGUI and HUD; integration/security review; real Minecraft verification; distribution.
 Compilation and unit tests do not establish in-game correctness.
 
+`./gradlew nullabilityCheck` runs Eclipse ECJ 3.46.100 with the editor's JSpecify
+annotation analysis and fails on warnings. It is also part of `check` / `build`, so
+both CI platforms enforce it. Reports are under `build/reports/nullability`.
+Package defaults declare non-null contracts; optional Minecraft/lifecycle state uses
+`@Nullable` and checked local snapshots. Library boundaries without annotations use
+explicit validation. Do not disable IDE null analysis to hide a diagnostic.
+
 Run `./gradlew runClientGameTest` for the Fabric client integration test. It launches
 an isolated game under `build/run/clientGameTest`, exercises the custom title screen,
 Right Shift and Escape handling, and creates a disposable local world. Screenshots

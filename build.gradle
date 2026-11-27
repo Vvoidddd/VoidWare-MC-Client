@@ -18,7 +18,11 @@ fabricApi {
     }
 }
 
+configurations { nullabilityCompiler }
+
 dependencies {
+    nullabilityCompiler 'org.eclipse.jdt:ecj:3.46.100'
+    compileOnly 'org.jspecify:jspecify:1.0.0'
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
@@ -41,6 +45,27 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
 }
 test { useJUnitPlatform() }
+tasks.register('nullabilityCheck', JavaExec) {
+    description = 'Check main sources with the same JSpecify null analysis as the Java editor.'
+    group = 'verification'
+    dependsOn tasks.named('compileJava')
+    classpath = configurations.nullabilityCompiler
+    mainClass = 'org.eclipse.jdt.internal.compiler.batch.Main'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    doFirst {
+        def report = layout.buildDirectory.dir('reports/nullability').get().asFile
+        report.mkdirs()
+        def arguments = ['--release', '21', '-proc:none', '-encoding', 'UTF-8',
+                         '-properties', file('config/eclipse/compiler.prefs').absolutePath,
+                         '-failOnWarning', '-d', 'none', '-log', new File(report, 'diagnostics.xml').absolutePath,
+                         '-classpath', sourceSets.main.compileClasspath.asPath, file('src/main/java').absolutePath]
+        // An argument file also handles long Windows classpaths and spaces in checkout paths.
+        def argumentFile = new File(report, 'arguments.txt')
+        argumentFile.setText(arguments.collect { '"' + it.replace('\\', '/').replace('"', '\\"') + '"' }.join('\n'), 'UTF-8')
+        setArgs(['@' + argumentFile.absolutePath])
+    }
+}
+tasks.named('check') { dependsOn tasks.named('nullabilityCheck') }
 pmd {
     toolVersion = '7.9.0'
     ruleSets = []

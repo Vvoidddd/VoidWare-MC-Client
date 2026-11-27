@@ -8,7 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class Xray extends Module {
-    private static final Set<String> EXTRA = Set.of("ancient_debris", "chest", "trapped_chest", "ender_chest", "barrel", "spawner");
+    private static final Set<String> EXTRA = java.util.Objects.requireNonNull(Set.of("ancient_debris", "chest", "trapped_chest", "ender_chest", "barrel", "spawner"));
     public Xray() { super("xray", "Xray", "Local ore view. Rebuilds chunk meshes when enabled or disabled.", Category.RENDER, true); }
     public static boolean visible(BlockState state) {
         String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();

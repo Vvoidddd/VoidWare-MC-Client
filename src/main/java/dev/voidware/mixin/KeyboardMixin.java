@@ -17,11 +17,12 @@ abstract class KeyboardMixin {
         var mc = Minecraft.getInstance();
         if (window != mc.getWindow().handle()) return;
         if (event.key() == GLFW.GLFW_KEY_RIGHT_SHIFT && action == GLFW.GLFW_PRESS) {
-            if (mc.screen == null || mc.screen instanceof dev.voidware.gui.VoidTitleScreen) {
-                mc.setScreen(VoidWareClient.configurationScreen(mc.screen));
+            var screen = mc.screen;
+            if (screen == null || screen instanceof dev.voidware.gui.VoidTitleScreen) {
+                mc.setScreen(VoidWareClient.configurationScreen(screen));
                 ci.cancel(); return;
             }
-            String screenPackage = mc.screen.getClass().getPackageName();
+            String screenPackage = screen.getClass().getPackageName();
             if (screenPackage.equals("dev.voidware.gui") || screenPackage.equals("dev.voidware.hud")) {
                 VoidWareClient.save();
                 mc.setScreen(mc.level == null ? new dev.voidware.gui.VoidTitleScreen() : null);

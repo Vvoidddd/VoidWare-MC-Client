@@ -23,10 +23,12 @@ import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import static java.util.Objects.requireNonNull;
 
 public final class ConfigManager {
-    private static final Logger LOGGER = LoggerFactory.getLogger(ConfigManager.class);
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().setStrictness(Strictness.STRICT).create();
+    private static final Logger LOGGER = requireNonNull(LoggerFactory.getLogger(ConfigManager.class));
+    private static final Gson GSON = requireNonNull(new GsonBuilder().setPrettyPrinting().setStrictness(Strictness.STRICT).create());
     private static final String VERSION = "version";
     private static final String MODULES = "modules";
     private static final String ENABLED = "enabled";
@@ -37,7 +39,7 @@ public final class ConfigManager {
     private String currentProfile = "default";
 
     public ConfigManager(Path root, ModuleManager manager) throws IOException {
-        this.root = root.toAbsolutePath().normalize();
+        this.root = requireNonNull(root.toAbsolutePath().normalize());
         this.manager = manager;
         rejectSymlinks(this.root);
         Files.createDirectories(this.root);
@@ -62,20 +64,20 @@ public final class ConfigManager {
 
     public void save(String profile) throws IOException { write(profilePath(profile), snapshot()); }
 
-    public List<String> profiles() throws IOException {
+    public List<@NonNull String> profiles() throws IOException {
         rejectSymlinks(root);
         try (var files = Files.list(root)) {
-            return files.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
+            return requireNonNull(files.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
                     .map(path -> path.getFileName().toString())
                     .filter(name -> name.matches("[A-Za-z0-9_-]{1,48}\\.json")
                             && !name.equalsIgnoreCase("worlds.json") && !name.equalsIgnoreCase("hud.json"))
-                    .map(name -> name.substring(0, name.length() - 5)).sorted().toList();
+                    .<@NonNull String>map(name -> requireNonNull(name.substring(0, name.length() - 5))).sorted().toList());
         }
     }
 
     public void importProfile(Path source, String name) throws IOException {
         Path target = profilePath(name);
-        JsonObject document = read(source.toAbsolutePath().normalize());
+        JsonObject document = read(requireNonNull(source.toAbsolutePath().normalize()));
         validate(document);
         write(target, document);
     }
@@ -83,7 +85,7 @@ public final class ConfigManager {
     public void exportProfile(String name, Path target) throws IOException {
         JsonObject document = read(profilePath(name));
         validate(document);
-        write(target.toAbsolutePath().normalize(), document);
+        write(requireNonNull(target.toAbsolutePath().normalize()), document);
     }
 
     public void bindWorld(String worldId, String profile) throws IOException {
@@ -92,18 +94,18 @@ public final class ConfigManager {
         worlds.put(worldId, profile);
         JsonObject document = new JsonObject();
         worlds.forEach(document::addProperty);
-        write(root.resolve("worlds.json"), document);
+        write(requireNonNull(root.resolve("worlds.json")), document);
     }
 
     public String profileForWorld(String worldId) throws IOException {
         validateWorldId(worldId);
-        return worldBindings().getOrDefault(worldId, "default");
+        return requireNonNull(worldBindings().getOrDefault(worldId, "default"));
     }
 
     public void loadForWorld(String worldId) throws IOException { load(profileForWorld(worldId)); }
 
     private Map<String, String> worldBindings() throws IOException {
-        Path path = root.resolve("worlds.json");
+        Path path = requireNonNull(root.resolve("worlds.json"));
         rejectSymlinks(path);
         Map<String, String> bindings = new TreeMap<>();
         if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)) return bindings;
@@ -125,18 +127,18 @@ public final class ConfigManager {
         return bindings;
     }
 
-    private static void validateWorldId(String worldId) {
+    private static void validateWorldId(@Nullable String worldId) {
         if (worldId == null || worldId.isBlank() || worldId.length() > 512 || worldId.chars().anyMatch(Character::isISOControl)) {
             throw new IllegalArgumentException("Invalid world identifier");
         }
     }
 
-    private Path profilePath(String name) throws IOException {
+    private Path profilePath(@Nullable String name) throws IOException {
         if (name == null || !name.matches("[A-Za-z0-9_-]{1,48}") || name.equalsIgnoreCase("worlds") || name.equalsIgnoreCase("hud")
                 || name.matches("(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])")) {
             throw new IllegalArgumentException("Invalid profile name");
         }
-        Path path = root.resolve(name + ".json"); rejectSymlinks(path); return path;
+        Path path = requireNonNull(root.resolve(name + ".json")); rejectSymlinks(path); return path;
     }
 
     private JsonObject snapshot() {
@@ -167,7 +169,7 @@ public final class ConfigManager {
                     || !state.has(SETTINGS) || !state.get(SETTINGS).isJsonObject()) {
                 throw new IllegalArgumentException("Invalid module state");
             }
-            Module module = manager.get(entry.getKey());
+            Module module = manager.get(requireNonNull(entry.getKey()));
             if (module == null) continue; // Unknown modules may belong to a newer installation.
             module.keybind().decode(state.get("keybind"));
             JsonObject settings = state.getAsJsonObject(SETTINGS);
@@ -218,7 +220,7 @@ public final class ConfigManager {
         try {
             @Nullable JsonElement element = GSON.fromJson(text, JsonElement.class);
             if (element == null || !element.isJsonObject()) throw new IllegalArgumentException("Expected configuration object");
-            return element.getAsJsonObject();
+            return requireNonNull(element.getAsJsonObject());
         } catch (com.google.gson.JsonParseException exception) { throw new IllegalArgumentException("Malformed JSON", exception); }
     }
 
@@ -241,7 +243,7 @@ public final class ConfigManager {
             try (InputStream stream = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS)) {
                 if (java.util.Arrays.equals(bytes, stream.readNBytes(MAX_BYTES + 1))) return;
             }
-            Path backup = path.resolveSibling(path.getFileName() + ".bak"); rejectSymlinks(backup);
+            Path backup = requireNonNull(path.resolveSibling(path.getFileName() + ".bak")); rejectSymlinks(backup);
             Files.copy(path, backup, StandardCopyOption.REPLACE_EXISTING, LinkOption.NOFOLLOW_LINKS);
         }
         Path temporary = Files.createTempFile(path.getParent(), ".voidware-", ".tmp");

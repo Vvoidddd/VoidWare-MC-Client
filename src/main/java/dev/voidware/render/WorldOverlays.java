@@ -4,6 +4,8 @@ import dev.voidware.modules.render.StorageESP;
 import dev.voidware.modules.render.Tracers;
 import java.util.ArrayList;
 import java.util.List;
+import static java.util.Objects.requireNonNull;
+import org.jspecify.annotations.NonNull;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShapeRenderer;
@@ -17,15 +19,15 @@ import net.minecraft.world.phys.shapes.Shapes;
 
 /** Extract immutable positions before drawing; never traverse a live world in the draw callback. */
 public final class WorldOverlays {
-    private record Frame(List<Vec3> targets, List<Vec3> storage, Vec3 forward, int lineColor, int boxColor) { }
-    private volatile Frame frame = new Frame(List.of(), List.of(), Vec3.ZERO, 0, 0);
+    private record Frame(List<@NonNull Vec3> targets, List<@NonNull Vec3> storage, Vec3 forward, int lineColor, int boxColor) { }
+    private volatile Frame frame = new Frame(requireNonNull(List.of()), requireNonNull(List.of()), Vec3.ZERO, 0, 0);
 
     public WorldOverlays(Tracers tracers, StorageESP storage) {
         WorldRenderEvents.END_EXTRACTION.register(context -> {
             var mc = Minecraft.getInstance();
             var player = mc.player;
-            var targets = new ArrayList<Vec3>();
-            var boxes = new ArrayList<Vec3>();
+            var targets = new ArrayList<@NonNull Vec3>();
+            var boxes = new ArrayList<@NonNull Vec3>();
             Vec3 camera = context.camera().position();
             if (player != null && tracers.active()) {
                 double range = tracers.range.get();
@@ -53,7 +55,7 @@ public final class WorldOverlays {
                 }
             }
             var direction = new org.joml.Vector3f(0, 0, -1).rotate(context.camera().rotation()).mul(0.5F);
-            frame = new Frame(List.copyOf(targets), List.copyOf(boxes), new Vec3(direction.x, direction.y, direction.z), tracers.color.get(), storage.color.get());
+            frame = new Frame(requireNonNull(List.copyOf(targets)), requireNonNull(List.copyOf(boxes)), new Vec3(direction.x, direction.y, direction.z), tracers.color.get(), storage.color.get());
         });
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> {
             var current = frame;

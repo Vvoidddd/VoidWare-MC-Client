@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Server-thread state, paired with cleanup on the same server even after disconnect. */
 public abstract class ServerModule extends Module {
-    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(ServerModule.class);
+    private static final org.slf4j.Logger LOGGER = java.util.Objects.requireNonNull(org.slf4j.LoggerFactory.getLogger(ServerModule.class));
     protected final Minecraft mc = Minecraft.getInstance();
     private @Nullable IntegratedServer server;
     private @Nullable UUID playerId;

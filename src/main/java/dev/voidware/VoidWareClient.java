@@ -24,9 +24,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.jspecify.annotations.Nullable;
 import net.minecraft.client.gui.screens.Screen;
+import static java.util.Objects.requireNonNull;
 
 public final class VoidWareClient implements ClientModInitializer {
-    public static final Logger LOGGER = LoggerFactory.getLogger("VoidWare");
+    public static final Logger LOGGER = requireNonNull(LoggerFactory.getLogger("VoidWare"));
     private static final ModuleManager MODULES = new ModuleManager();
     private static @Nullable ConfigManager config;
     private static @Nullable HudManager hud;
@@ -57,7 +58,7 @@ public final class VoidWareClient implements ClientModInitializer {
         MODULES.register(tracers);
         MODULES.register(storage);
         new WorldOverlays(tracers, storage);
-        var root = FabricLoader.getInstance().getConfigDir().resolve("voidware");
+        var root = requireNonNull(FabricLoader.getInstance().getConfigDir().resolve("voidware"));
         try {
             config = new ConfigManager(root, MODULES);
             config.load("default");
@@ -65,9 +66,10 @@ public final class VoidWareClient implements ClientModInitializer {
             config = null;
             LOGGER.error("Cannot initialize profiles; configuration controls unavailable", e);
         }
-        hud = new HudManager(MODULES, root);
-        hud.load();
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("voidware", "hud"), hud::render);
+        var initializedHud = new HudManager(MODULES, root);
+        hud = initializedHud;
+        initializedHud.load();
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("voidware", "hud"), initializedHud::render);
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             save();
@@ -87,9 +89,10 @@ public final class VoidWareClient implements ClientModInitializer {
         if (!java.util.Objects.equals(nextWorld, worldId)) {
             save();
             worldId = nextWorld;
-            if (config != null) try {
-                if (worldId == null) config.load("default");
-                else config.loadForWorld(worldId);
+            var profiles = config;
+            if (profiles != null) try {
+                if (nextWorld == null) profiles.load("default");
+                else profiles.loadForWorld(nextWorld);
             } catch (IOException e) { LOGGER.error("Could not load world profile", e); }
         }
         MODULES.tick(new WorldContext(client.player != null && client.level != null, LocalWorld.allowed(client)));
@@ -105,16 +108,21 @@ public final class VoidWareClient implements ClientModInitializer {
 
     public static ModuleManager modules() { return MODULES; }
     public static double espRangeSquared() {
-        double range = entityEsp == null ? 64 : entityEsp.range.get();
+        var esp = entityEsp;
+        double range = esp == null ? 64 : esp.range.get();
         return range * range;
     }
 
     public static void openGui() {
-        if (config != null && hud != null) Minecraft.getInstance().setScreen(new ClickGuiScreen(MODULES, config, hud));
+        var profiles = config;
+        var overlay = hud;
+        if (profiles != null && overlay != null) Minecraft.getInstance().setScreen(new ClickGuiScreen(MODULES, profiles, overlay));
     }
 
     public static @Nullable Screen configurationScreen(@Nullable Screen parent) {
-        return config == null || hud == null ? parent : new ClickGuiScreen(MODULES, config, hud).parent(parent);
+        var profiles = config;
+        var overlay = hud;
+        return profiles == null || overlay == null ? parent : new ClickGuiScreen(MODULES, profiles, overlay).parent(parent);
     }
 
     public static void click() { if (hud != null) hud.recordClick(); }

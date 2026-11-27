@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 public final class WeatherControl extends Module {
     private static final String CLEAR = "Clear";
-    private final ModeSetting weather = setting(new ModeSetting("weather", "Weather", CLEAR, List.of(CLEAR, "Rain", "Thunder")));
+    private final ModeSetting weather = setting(new ModeSetting("weather", "Weather", CLEAR, java.util.Objects.requireNonNull(List.of(CLEAR, "Rain", "Thunder"))));
     private record Weather(ServerLevel level, int clearTime, int rainTime, int thunderTime, boolean rain, boolean thunder) { }
     private @Nullable Weather previous;
     private @Nullable MinecraftServer owner;

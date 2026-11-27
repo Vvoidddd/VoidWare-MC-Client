@@ -23,7 +23,8 @@ public final class Nuker extends Module {
         LocalWorld.execute(mc, player -> {
             if (!active() || !player.isCreative() || player.blockPosition().distSqr(center) > 64) return;
             int broken = 0;
-            for (var pos : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r))) {
+            for (var position : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r))) {
+                var pos = java.util.Objects.requireNonNull(position);
                 if (broken >= 32) break;
                 var state = player.level().getBlockState(pos);
                 if (!state.isAir() && state.getDestroySpeed(player.level(), pos) >= 0

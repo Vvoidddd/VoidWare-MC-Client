@@ -21,11 +21,12 @@ public final class AutoBuild extends Module {
         var clientPlayer = mc.player;
         if (dev.voidware.VoidWareClient.active("freecam")) return;
         if (clientPlayer == null || mc.screen != null || !mc.options.keyUse.isDown()) { origin = null; index = 0; return; }
-        if (origin == null) origin = clientPlayer.blockPosition().below();
+        var start = origin;
+        if (start == null) { start = clientPlayer.blockPosition().below(); origin = start; }
         int r = radius.get();
         int width = 2 * r + 1;
         if (index >= width * width) return;
-        var pos = origin.offset(index % width - r, 0, index / width - r);
+        var pos = start.offset(index % width - r, 0, index / width - r);
         index++;
         LocalWorld.execute(mc, player -> {
             if (!active() || !player.isCreative() || player.blockPosition().distSqr(pos) > 256) return;

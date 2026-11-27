@@ -59,7 +59,7 @@ final class ModuleSettingsScreen extends Screen {
                         () -> { flag.set(!flag.get()); save.run(); }));
             } else if (setting instanceof ModeSetting mode) {
                 addRenderableWidget(new Theme.Button(x, y, w, 24, Objects.requireNonNull(mode.get()), () -> {
-                    mode.set(mode.choices().get((mode.choices().indexOf(mode.get()) + 1) % mode.choices().size()));
+                    mode.set(Objects.requireNonNull(mode.choices().get((mode.choices().indexOf(mode.get()) + 1) % mode.choices().size())));
                     save.run(); rebuildWidgets();
                 }));
             } else if (setting instanceof KeybindSetting key) {

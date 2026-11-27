@@ -5,6 +5,8 @@ import dev.voidware.setting.Setting;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Module {
     private final String id;
@@ -12,12 +14,12 @@ public abstract class Module {
     private final String description;
     private final Category category;
     private final boolean localOnly;
-    private final List<Setting<?>> settings = new ArrayList<>();
+    private final List<@NonNull Setting<?>> settings = new ArrayList<>();
     private final KeybindSetting keybind = new KeybindSetting("keybind", "Keybind", -1);
     private volatile boolean enabled;
     private volatile boolean active;
 
-    protected Module(String id, String name, String description, Category category, boolean localOnly) {
+    protected Module(@Nullable String id, String name, String description, Category category, boolean localOnly) {
         if (id == null || !id.matches("[a-z][a-z0-9_]*")) throw new IllegalArgumentException("Invalid module id");
         this.id = id; this.name = Objects.requireNonNull(name); this.description = Objects.requireNonNull(description);
         this.category = Objects.requireNonNull(category); this.localOnly = localOnly;
@@ -29,11 +31,11 @@ public abstract class Module {
     public final boolean localOnly() { return localOnly; }
     public final boolean enabled() { return enabled; }
     public final boolean active() { return active; }
-    public final List<Setting<?>> settings() { return List.copyOf(settings); }
+    public final List<@NonNull Setting<?>> settings() { return Objects.requireNonNull(List.copyOf(settings)); }
     public final KeybindSetting keybind() { return keybind; }
     public final void setEnabled(boolean enabled) { this.enabled = enabled; }
     public final void toggle() { setEnabled(!enabled); }
-    protected final <S extends Setting<?>> S setting(S setting) {
+    protected final <S extends @NonNull Setting<?>> S setting(S setting) {
         if (setting.id().equals("keybind") || settings.stream().anyMatch(existing -> existing.id().equals(setting.id()))) {
             throw new IllegalArgumentException("Duplicate setting " + setting.id());
         }
