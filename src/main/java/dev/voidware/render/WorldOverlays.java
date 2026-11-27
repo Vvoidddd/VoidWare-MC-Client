@@ -23,29 +23,30 @@ public final class WorldOverlays {
     public WorldOverlays(Tracers tracers, StorageESP storage) {
         WorldRenderEvents.END_EXTRACTION.register(context -> {
             var mc = Minecraft.getInstance();
+            var player = mc.player;
             var targets = new ArrayList<Vec3>();
             var boxes = new ArrayList<Vec3>();
             Vec3 camera = context.camera().position();
-            if (mc.player != null && tracers.active()) {
+            if (player != null && tracers.active()) {
                 double range = tracers.range.get();
                 for (var entity : context.world().entitiesForRendering()) {
                     if (targets.size() >= 256) break;
-                    if (entity instanceof LivingEntity && entity != mc.player && entity.isAlive()
-                            && entity.distanceToSqr(mc.player) <= range * range) {
+                    if (entity instanceof LivingEntity && entity != player && entity.isAlive()
+                            && entity.distanceToSqr(player) <= range * range) {
                         targets.add(entity.position().add(0, entity.getBbHeight() / 2.0, 0).subtract(camera));
                     }
                 }
             }
-            if (mc.player != null && storage.active()) {
-                int cx = mc.player.blockPosition().getX() >> 4;
-                int cz = mc.player.blockPosition().getZ() >> 4;
+            if (player != null && storage.active()) {
+                int cx = player.blockPosition().getX() >> 4;
+                int cz = player.blockPosition().getZ() >> 4;
                 for (int x = cx - 2; x <= cx + 2; x++) for (int z = cz - 2; z <= cz + 2; z++) {
                     var chunk = context.world().getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
                     if (chunk == null) continue;
                     for (var blockEntity : chunk.getBlockEntities().values()) {
                         if (boxes.size() >= 256) break;
                         if ((blockEntity instanceof Container || blockEntity instanceof EnderChestBlockEntity)
-                                && blockEntity.getBlockPos().distSqr(mc.player.blockPosition()) <= 1024) {
+                                && blockEntity.getBlockPos().distSqr(player.blockPosition()) <= 1024) {
                             boxes.add(Vec3.atLowerCornerOf(blockEntity.getBlockPos()).subtract(camera));
                         }
                     }

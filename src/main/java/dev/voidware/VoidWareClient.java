@@ -22,15 +22,17 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.jspecify.annotations.Nullable;
+import net.minecraft.client.gui.screens.Screen;
 
 public final class VoidWareClient implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("VoidWare");
     private static final ModuleManager MODULES = new ModuleManager();
-    private static ConfigManager config;
-    private static HudManager hud;
-    private static EntityESP entityEsp;
-    private ClientLevel previousLevel;
-    private String worldId;
+    private static @Nullable ConfigManager config;
+    private static @Nullable HudManager hud;
+    private static @Nullable EntityESP entityEsp;
+    private @Nullable ClientLevel previousLevel;
+    private @Nullable String worldId;
     private int ticks;
 
     @Override public void onInitializeClient() {
@@ -79,8 +81,9 @@ public final class VoidWareClient implements ClientModInitializer {
             MODULES.tick(new WorldContext(false, false));
             previousLevel = client.level;
         }
-        String nextWorld = LocalWorld.allowed(client)
-                ? client.getSingleplayerServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().toString() : null;
+        var server = client.getSingleplayerServer();
+        @Nullable String nextWorld = server != null && LocalWorld.allowed(client)
+                ? server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().toString() : null;
         if (!java.util.Objects.equals(nextWorld, worldId)) {
             save();
             worldId = nextWorld;
@@ -90,7 +93,7 @@ public final class VoidWareClient implements ClientModInitializer {
             } catch (IOException e) { LOGGER.error("Could not load world profile", e); }
         }
         MODULES.tick(new WorldContext(client.player != null && client.level != null, LocalWorld.allowed(client)));
-        hud.tick();
+        if (hud != null) hud.tick();
         ticks++;
         if (ticks % 100 == 0) save();
     }
@@ -110,7 +113,7 @@ public final class VoidWareClient implements ClientModInitializer {
         if (config != null && hud != null) Minecraft.getInstance().setScreen(new ClickGuiScreen(MODULES, config, hud));
     }
 
-    public static net.minecraft.client.gui.screens.Screen configurationScreen(net.minecraft.client.gui.screens.Screen parent) {
+    public static @Nullable Screen configurationScreen(@Nullable Screen parent) {
         return config == null || hud == null ? parent : new ClickGuiScreen(MODULES, config, hud).parent(parent);
     }
 

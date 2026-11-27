@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,7 +19,7 @@ public final class ModuleManager {
         if (modules.putIfAbsent(module.id(), module) != null) throw new IllegalArgumentException("Duplicate module " + module.id());
     }
     public List<Module> modules() { return List.copyOf(modules.values()); }
-    public Module get(String id) { return modules.get(id); }
+    public @Nullable Module get(String id) { return modules.get(id); }
     public void tick(WorldContext context) {
         for (Module module : modules.values()) {
             boolean permitted = context.inWorld() && (!module.localOnly() || context.offline());

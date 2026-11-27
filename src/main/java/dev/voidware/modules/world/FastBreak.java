@@ -9,12 +9,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.server.level.ServerPlayer;
+import org.jspecify.annotations.Nullable;
+import net.minecraft.server.MinecraftServer;
 
 public final class FastBreak extends Module {
     private static final Identifier ID = Identifier.fromNamespaceAndPath("voidware", "fast_break");
     private final NumberSetting multiplier = setting(new NumberSetting("multiplier", "Mining multiplier", 3, 1, 20));
-    private volatile ServerPlayer modified;
-    private net.minecraft.server.MinecraftServer owner;
+    private volatile @Nullable ServerPlayer modified;
+    private @Nullable MinecraftServer owner;
     public FastBreak() { super("fast_break", "FastBreak", "Increase local mining speed using a reversible attribute modifier.", Category.WORLD, true); }
     @Override protected void onEnable() { owner = Minecraft.getInstance().getSingleplayerServer(); }
     @Override public void tick() {

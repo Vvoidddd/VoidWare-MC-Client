@@ -18,14 +18,15 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.LoggerFactory;
+import org.jspecify.annotations.Nullable;
 
 public final class ClickGuiScreen extends Screen {
     private final ModuleManager modules;
     private final ConfigManager config;
     private final HudManager hud;
-    private Screen parent;
+    private @Nullable Screen parent;
     private final List<AbstractWidget> rows = new ArrayList<>();
-    private Category category;
+    private @Nullable Category category;
     private int scroll, left, top, panelWidth, panelHeight, sidebar, contentX, contentWidth, columns, cardWidth, stride, listTop;
     private boolean compact;
     private String query = "";
@@ -35,7 +36,7 @@ public final class ClickGuiScreen extends Screen {
         super(Component.literal("VoidWare"));
         this.modules = modules; this.config = config; this.hud = hud;
     }
-    public ClickGuiScreen parent(Screen parent) { this.parent = parent; return this; }
+    public ClickGuiScreen parent(@Nullable Screen parent) { this.parent = parent; return this; }
 
     @Override protected void init() {
         panelWidth = Math.min(780, width - 16);
@@ -78,14 +79,14 @@ public final class ClickGuiScreen extends Screen {
                 () -> minecraft.setScreen(new ProfileScreen(this, config, hud.configRoot()))));
         refreshRows();
     }
-    private void addNavigation(int y, Category value, String label) {
+    private void addNavigation(int y, @Nullable Category value, String label) {
         long count = modules.modules().stream().filter(m -> value == null || m.category() == value).count();
         if (compact) addRenderableWidget(new Theme.Button(left + 10, y, sidebar - 20, 25, label, () -> select(value)).selected(category == value));
         else addRenderableWidget(new Theme.NavigationButton(left + 10, y, sidebar - 20, 26, label, value == null ? 5 : value.ordinal(),
                 Long.toString(count), category == value, () -> select(value)));
     }
     private static String titleCase(String text) { return text.charAt(0) + text.substring(1).toLowerCase(Locale.ROOT); }
-    private void select(Category value) { category = value; scroll = 0; rebuildWidgets(); }
+    private void select(@Nullable Category value) { category = value; scroll = 0; rebuildWidgets(); }
     private List<Module> filtered() {
         String needle = query.toLowerCase(Locale.ROOT);
         return modules.modules().stream().filter(m -> category == null || m.category() == category)

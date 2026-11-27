@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.jspecify.annotations.Nullable;
 
 public final class ConfigManager {
     private static final Logger LOGGER = LoggerFactory.getLogger(ConfigManager.class);
@@ -215,7 +216,7 @@ public final class ConfigManager {
             if (!quoted && (character == '}' || character == ']')) depth--;
         }
         try {
-            JsonElement element = GSON.fromJson(text, JsonElement.class);
+            @Nullable JsonElement element = GSON.fromJson(text, JsonElement.class);
             if (element == null || !element.isJsonObject()) throw new IllegalArgumentException("Expected configuration object");
             return element.getAsJsonObject();
         } catch (com.google.gson.JsonParseException exception) { throw new IllegalArgumentException("Malformed JSON", exception); }

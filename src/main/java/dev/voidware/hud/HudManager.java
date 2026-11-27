@@ -20,6 +20,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.EntityHitResult;
 import org.slf4j.LoggerFactory;
+import org.jspecify.annotations.Nullable;
 
 public final class HudManager {
     private final ModuleManager modules;
@@ -28,7 +29,7 @@ public final class HudManager {
     private final ArrayDeque<Long> clicks = new ArrayDeque<>();
     private final Map<String, List<String>> content = new LinkedHashMap<>();
     private long sessionStart = System.nanoTime();
-    private Object lastLevel;
+    private @Nullable Object lastLevel;
     private String error = "";
 
     public HudManager(ModuleManager modules, Path configRoot) {
@@ -41,13 +42,16 @@ public final class HudManager {
 
     public WorldContext context() {
         Minecraft mc = Minecraft.getInstance();
+        var server = mc.getSingleplayerServer();
         return new WorldContext(mc.player != null && mc.level != null,
                 mc.player != null && mc.level != null && mc.hasSingleplayerServer()
-                        && mc.getSingleplayerServer() != null && !mc.getSingleplayerServer().isPublished());
+                        && server != null && !server.isPublished());
     }
 
     public void tick() {
         Minecraft mc = Minecraft.getInstance();
+        var player = mc.player;
+        var level = mc.level;
         long now = System.nanoTime();
         while (!clicks.isEmpty() && now - clicks.peekFirst() > 1_000_000_000L) clicks.removeFirst();
         if (lastLevel == null && mc.level != null) sessionStart = now;
@@ -60,19 +64,19 @@ public final class HudManager {
         content.put("Keystrokes", List.of(key("W", mc.options.keyUp.isDown()) + " " + key("A", mc.options.keyLeft.isDown())
                 + " " + key("S", mc.options.keyDown.isDown()) + " " + key("D", mc.options.keyRight.isDown()),
                 key("JUMP", mc.options.keyJump.isDown()) + " " + key("SNEAK", mc.options.keyShift.isDown())));
-        if (mc.player == null || mc.level == null) {
+        if (player == null || level == null) {
             for (String name : List.of("Coordinates", "Direction", "Biome", "Armor", "Target", "World"))
                 content.put(name, List.of(name + " • join a world"));
             return;
         }
-        content.put("Coordinates", List.of(String.format(Locale.ROOT, "XYZ  %.1f  %.1f  %.1f", mc.player.getX(), mc.player.getY(), mc.player.getZ())));
-        content.put("Direction", List.of("Facing " + mc.player.getDirection().getName()));
-        content.put("Biome", List.of(mc.level.getBiome(mc.player.blockPosition()).unwrapKey()
+        content.put("Coordinates", List.of(String.format(Locale.ROOT, "XYZ  %.1f  %.1f  %.1f", player.getX(), player.getY(), player.getZ())));
+        content.put("Direction", List.of("Facing " + player.getDirection().getName()));
+        content.put("Biome", List.of(level.getBiome(player.blockPosition()).unwrapKey()
                 .map(key -> key.identifier().getPath().replace('_', ' ')).orElse("Unknown biome")));
-        content.put("World", List.of(mc.level.dimension().identifier().getPath(), context().status()));
+        content.put("World", List.of(level.dimension().identifier().getPath(), context().status()));
         List<String> armor = new ArrayList<>();
         for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
-            var stack = mc.player.getItemBySlot(slot);
+            var stack = player.getItemBySlot(slot);
             armor.add(slot.getName() + ": " + (stack.isEmpty() ? "empty" : stack.getHoverName().getString()
                     + (stack.isDamageableItem() ? " " + (stack.getMaxDamage() - stack.getDamageValue()) + "/" + stack.getMaxDamage() : "")));
         }

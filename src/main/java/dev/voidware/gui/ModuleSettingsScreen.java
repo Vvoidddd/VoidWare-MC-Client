@@ -16,13 +16,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
+import org.jspecify.annotations.Nullable;
 
 final class ModuleSettingsScreen extends Screen {
     private final Screen parent;
     private final Module module;
     private final Runnable save;
     private final List<Setting<?>> settings;
-    private KeybindSetting binding;
+    private @Nullable KeybindSetting binding;
     private int offset;
     private int left;
     private int top;

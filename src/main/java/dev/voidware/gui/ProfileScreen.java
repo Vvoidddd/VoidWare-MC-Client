@@ -51,9 +51,10 @@ final class ProfileScreen extends Screen {
             config.exportProfile(safeName(), exports.resolve(safeName() + ".json"));
         })));
         addRenderableWidget(new Theme.Button(left + 28 + w * 2, 137, w, 25, "Bind world", () -> run(() -> {
-            if (minecraft.getSingleplayerServer() == null || minecraft.getSingleplayerServer().isPublished())
+            var server = minecraft.getSingleplayerServer();
+            if (server == null || server.isPublished())
                 throw new IOException("Open a private single-player world first");
-            config.bindWorld(minecraft.getSingleplayerServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().toString(), safeName());
+            config.bindWorld(server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().toString(), safeName());
         })));
         addRenderableWidget(new Theme.Button(left + 12, height - 38, 90, 24, "Back", this::onClose));
     }

@@ -7,19 +7,21 @@ import dev.voidware.world.LocalWorld;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.BlockItem;
+import org.jspecify.annotations.Nullable;
 
 public final class AutoBuild extends Module {
     private final IntegerSetting radius = setting(new IntegerSetting("radius", "Platform radius", 2, 1, 8));
-    private BlockPos origin;
+    private @Nullable BlockPos origin;
     private int index;
     public AutoBuild() {
         super("auto_build", "AutoBuild", "Creative platform builder: hold use with a block; fills air, one block per tick.", Category.WORLD, true);
     }
     @Override public void tick() {
         var mc = Minecraft.getInstance();
+        var clientPlayer = mc.player;
         if (dev.voidware.VoidWareClient.active("freecam")) return;
-        if (mc.screen != null || !mc.options.keyUse.isDown()) { origin = null; index = 0; return; }
-        if (origin == null) origin = mc.player.blockPosition().below();
+        if (clientPlayer == null || mc.screen != null || !mc.options.keyUse.isDown()) { origin = null; index = 0; return; }
+        if (origin == null) origin = clientPlayer.blockPosition().below();
         int r = radius.get();
         int width = 2 * r + 1;
         if (index >= width * width) return;

@@ -7,13 +7,15 @@ import dev.voidware.world.LocalWorld;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.MinecraftServer;
+import org.jspecify.annotations.Nullable;
 
 public final class WeatherControl extends Module {
     private static final String CLEAR = "Clear";
     private final ModeSetting weather = setting(new ModeSetting("weather", "Weather", CLEAR, List.of(CLEAR, "Rain", "Thunder")));
     private record Weather(ServerLevel level, int clearTime, int rainTime, int thunderTime, boolean rain, boolean thunder) { }
-    private Weather previous;
-    private net.minecraft.server.MinecraftServer owner;
+    private @Nullable Weather previous;
+    private @Nullable MinecraftServer owner;
     public WeatherControl() { super("weather_control", "WeatherControl", "Control local weather; restore previous rain/thunder state on disable.", Category.WORLD, true); }
     @Override protected void onEnable() { owner = Minecraft.getInstance().getSingleplayerServer(); }
     @Override public void tick() {

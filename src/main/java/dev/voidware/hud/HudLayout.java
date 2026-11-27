@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 /** HUD coordinates are normalized and clamped so resizing cannot lose a widget. */
 public final class HudLayout {
@@ -91,7 +92,8 @@ public final class HudLayout {
             if (bytes.length > MAX_BYTES) throw new IllegalArgumentException("HUD layout exceeds 64 KiB");
             String text = new String(bytes, StandardCharsets.UTF_8);
             checkDepth(text);
-            JsonObject root = JSON.fromJson(text, JsonObject.class);
+            @Nullable JsonObject root = JSON.fromJson(text, JsonObject.class);
+            if (root == null) throw new IllegalArgumentException("Expected HUD layout object");
             if (number(root.get("version")).intValueExact() != 1) throw new IllegalArgumentException("Unsupported HUD version");
             boolean parsedEnabled = root.has("enabled") ? booleanValue(root.get("enabled")) : true;
             JsonObject data = root.getAsJsonObject("widgets");
