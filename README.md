@@ -1,5 +1,8 @@
 # VoidWare
 
+[**Website & free Windows download**](https://vvoidddd.github.io/VoidWare-MC-Client/) ·
+[Build checks](https://github.com/Vvoidddd/VoidWare-MC-Client/actions/workflows/build.yml)
+
 Offline-first Minecraft Java 1.21.11 utility client, built with Fabric and Java 21.
 Gameplay modules are restricted to private integrated single-player worlds; opening
 the world to LAN deactivates them. This is a development build, not a verified release.
@@ -9,9 +12,16 @@ the world to LAN deactivates them. This is a development build, not a verified r
 
 ## Windows installer
 
-Open **Actions → Windows installer → Run workflow** on GitHub, or use the run created
-by a push to `main`. Download **VoidWare-Windows-Installer** from the successful run's
-Artifacts section, extract it, and run `VoidWare-Setup-windows-x64.exe`.
+Download `VoidWare-Setup-windows-x64.exe` directly from the
+[VoidWare website](https://vvoidddd.github.io/VoidWare-MC-Client/#download).
+No GitHub sign-in is required. The site includes a SHA-256 checksum and links to the
+exact source commit and build checks for that download.
+
+Each push to `main` runs both platform builds, Minecraft integration checks, the
+dependency regression gate, and the actual Windows installer test before publishing
+the site and installer together to GitHub Pages. CI artifacts are also available as
+**VoidWare-Windows-Installer** on the successful **Build and test** run. The separate
+**Windows installer** workflow supports manual artifact builds without publishing.
 
 The installer includes VoidWare, Fabric API, Mod Menu and Text Placeholder API. It
 installs the pinned Fabric Loader using the official Fabric installer, then creates
@@ -47,7 +57,10 @@ Run `./gradlew build` with JDK 21. On Windows, run
 against a disposable launcher directory. Dependencies are version/hash pinned in
 `installer/dependencies.json`; build tools are downloaded from their upstream projects.
 
-The separate **Build and test** workflow runs Java checks and an OSV dependency scan.
+The **Build and test** workflow runs Java checks and an OSV dependency regression gate.
+The gate retains the 41 individually recorded inherited Minecraft findings in a dated,
+exact-match baseline; new findings and expired reviews fail CI. `-Strict` still fails
+on all unresolved matches. Green development CI does not mean vulnerability-free.
 The Fabric client integration test also verifies title/menu key handling, Mod Menu
 navigation, camera restoration and selected authoritative single-player module effects.
 The Windows installer workflow creates development artifacts after its own build and

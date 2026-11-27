@@ -32,3 +32,13 @@ the actual EXE in a disposable launcher directory, then checks reinstall, backup
 and corrupt-payload rejection. The build downloads a SHA-256-pinned Inno Setup 6.4.3
 compiler from its official release and verifies pinned Modrinth/Fabric artifacts.
 `jlink --bind-services` retains Java security providers required for HTTPS.
+
+The build workflow calls the installer workflow only after both operating-system
+checks pass. Main-branch pushes then package `site/`, the checked-in game screenshots,
+and that run's tested installer with `python tools/build-site.py`, and deploy to
+GitHub Pages. The packager verifies every local HTML asset link and the installer's
+SHA-256 before upload. No frontend build framework or JavaScript runtime is required.
+
+Run `tools/scan-dependencies.ps1 -SelfTest` for the exact-match dependency regression
+gate checks, then `tools/scan-dependencies.ps1` for the live OSV query. The dated
+Minecraft 1.21.11 baseline is development-only; `-Strict` is the release assessment.

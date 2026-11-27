@@ -12,7 +12,9 @@ Checksums detect corruption; unsigned installers do not establish publisher iden
 
 `./gradlew build dependencyInventory` runs unit tests and PMD and records resolved
 runtime dependencies. `pwsh ./tools/scan-dependencies.ps1` queries OSV and fails on
-matches. The initial scan found 41 package/advisory matches (40 distinct advisories)
+new/unreviewed exact package-version-advisory matches or an expired review baseline.
+`-Strict` fails on every match and remains the production-release assessment.
+The initial scan found 41 package/advisory matches (40 distinct advisories)
 in Minecraft's inherited libraries; see SECURITY-DEPENDENCIES.md. No clean security
 scan is claimed. Runtime reachability and installed-profile remediation are unresolved.
 
