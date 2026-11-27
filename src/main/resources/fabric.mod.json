@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "voidware",
+  "version": "${version}",
+  "name": "VoidWare",
+  "description": "Offline-first utility and customization client for integrated single-player worlds.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.voidware.VoidWareClient"] },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": ">=0.141.6+1.21.11"
+  }
+}
