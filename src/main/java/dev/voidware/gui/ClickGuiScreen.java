@@ -25,95 +25,95 @@ public final class ClickGuiScreen extends Screen {
     private final HudManager hud;
     private Screen parent;
     private final List<AbstractWidget> rows = new ArrayList<>();
-    private EditBox search;
     private Category category;
-    private int scroll;
-    private int left;
-    private int top;
-    private int panelWidth;
-    private int panelHeight;
+    private int scroll, left, top, panelWidth, panelHeight, sidebar, contentX, contentWidth, columns, cardWidth, stride, listTop;
+    private boolean compact;
     private String query = "";
     private String error = "";
 
     public ClickGuiScreen(ModuleManager modules, ConfigManager config, HudManager hud) {
         super(Component.literal("VoidWare"));
-        this.modules = modules;
-        this.config = config;
-        this.hud = hud;
+        this.modules = modules; this.config = config; this.hud = hud;
     }
-
     public ClickGuiScreen parent(Screen parent) { this.parent = parent; return this; }
 
     @Override protected void init() {
-        panelWidth = Math.min(720, width - 16);
-        panelHeight = Math.min(450, height - 16);
-        left = (width - panelWidth) / 2;
-        top = (height - panelHeight) / 2;
+        panelWidth = Math.min(780, width - 16);
+        panelHeight = Math.min(470, height - 16);
+        left = (width - panelWidth) / 2; top = (height - panelHeight) / 2;
+        compact = panelWidth < 540 || panelHeight < 310;
+        sidebar = compact ? 100 : 140;
+        contentX = left + sidebar + 16;
+        contentWidth = panelWidth - sidebar - 32;
+        columns = contentWidth >= 420 && !compact ? 2 : 1;
+        cardWidth = (contentWidth - (columns - 1) * 10) / columns;
+        stride = compact ? 48 : 88;
+        listTop = top + (compact ? 70 : 94);
         rows.clear();
-        search = addRenderableWidget(new EditBox(font, left + 120, top + 14, panelWidth - 134, 18,
+        int searchX = compact ? contentX + 23 : left + panelWidth - 223;
+        int searchY = compact ? top + 42 : top + 24;
+        EditBox search = addRenderableWidget(new EditBox(font, searchX, searchY, compact ? contentWidth - 29 : 193, 18,
                 Component.literal("Search modules")));
-        search.setBordered(false);
-        search.setTextColor(Theme.TEXT);
-        search.setHint(Component.literal("Search modules..."));
-        search.setValue(query);
-        search.setMaxLength(80);
+        search.setBordered(false); search.setTextColor(Theme.TEXT); search.setTextShadow(false);
+        search.setHint(Theme.text("Search modules..."));
+        search.setValue(query); search.setMaxLength(80);
         search.setResponder(value -> { query = value; scroll = 0; refreshRows(); });
-        addRenderableWidget(new Theme.Button(left + 10, top + 54, 94, 23, category == null ? "• All modules" : "All modules", () -> select(null)));
-        if (panelHeight < 335) {
-            addRenderableWidget(new Theme.Button(left + 10, top + 82, 94, 23,
-                    category == null ? "Category >" : titleCase(category.name()), () -> {
+        int navY = top + (compact ? 62 : 72);
+        addNavigation(navY, null, "All modules");
+        if (panelHeight < 340) {
+            addRenderableWidget(new Theme.Button(left + 10, navY + 31, sidebar - 20, 25,
+                    category == null ? "Categories >" : titleCase(category.name()) + " >", () -> {
                         category = Category.values()[category == null ? 0 : (category.ordinal() + 1) % Category.values().length];
                         scroll = 0; rebuildWidgets();
                     }));
         } else {
-            int y = top + 82;
-            for (Category value : Category.values()) {
-                addRenderableWidget(new Theme.Button(left + 10, y, 94, 23,
-                        (category == value ? "• " : "") + titleCase(value.name()), () -> select(value)));
-                y += 27;
+            for (int i = 0; i < Category.values().length; i++) {
+                Category value = Category.values()[i];
+                addNavigation(navY + 31 + i * (panelHeight < 380 ? 26 : 29), value, titleCase(value.name()));
             }
         }
-        addRenderableWidget(new Theme.Button(left + 10, top + panelHeight - 64, 94, 23, "HUD editor",
+        addRenderableWidget(new Theme.Button(left + 10, top + panelHeight - 79, sidebar - 20, 25, "HUD editor",
                 () -> minecraft.setScreen(hud.editorScreen())));
-        addRenderableWidget(new Theme.Button(left + 10, top + panelHeight - 36, 94, 23, "Profiles",
+        addRenderableWidget(new Theme.Button(left + 10, top + panelHeight - 49, sidebar - 20, 25, "Profiles",
                 () -> minecraft.setScreen(new ProfileScreen(this, config, hud.configRoot()))));
         refreshRows();
     }
-
-    private static String titleCase(String text) {
-        return text.charAt(0) + text.substring(1).toLowerCase(Locale.ROOT);
+    private void addNavigation(int y, Category value, String label) {
+        long count = modules.modules().stream().filter(m -> value == null || m.category() == value).count();
+        if (compact) addRenderableWidget(new Theme.Button(left + 10, y, sidebar - 20, 25, label, () -> select(value)).selected(category == value));
+        else addRenderableWidget(new Theme.NavigationButton(left + 10, y, sidebar - 20, 26, label, value == null ? 5 : value.ordinal(),
+                Long.toString(count), category == value, () -> select(value)));
     }
-
+    private static String titleCase(String text) { return text.charAt(0) + text.substring(1).toLowerCase(Locale.ROOT); }
     private void select(Category value) { category = value; scroll = 0; rebuildWidgets(); }
-
     private List<Module> filtered() {
         String needle = query.toLowerCase(Locale.ROOT);
         return modules.modules().stream().filter(m -> category == null || m.category() == category)
                 .filter(m -> (m.name() + " " + m.description()).toLowerCase(Locale.ROOT).contains(needle)).toList();
     }
-
-    private int rowStride() { return panelHeight < 335 ? 42 : 50; }
-    private int capacity() { return Math.max(1, (panelHeight - 88) / rowStride()); }
+    private int visibleRows() { return Math.max(1, (top + panelHeight - 31 - listTop) / stride); }
+    private int capacity() { return visibleRows() * columns; }
+    private int cardX(int index) { return contentX + index % columns * (cardWidth + 10); }
+    private int cardY(int index) { return listTop + index / columns * stride; }
 
     private void refreshRows() {
-        rows.forEach(this::removeWidget);
-        rows.clear();
+        rows.forEach(this::removeWidget); rows.clear();
         List<Module> list = filtered();
-        scroll = Math.clamp(scroll, 0, Math.max(0, list.size() - capacity()));
-        for (int i = scroll; i < Math.min(list.size(), scroll + capacity()); i++) {
+        int totalRows = (list.size() + columns - 1) / columns;
+        scroll = Math.clamp(scroll, 0, Math.max(0, totalRows - visibleRows()));
+        int start = scroll * columns;
+        for (int i = start; i < Math.min(list.size(), start + capacity()); i++) {
             Module module = list.get(i);
-            int y = top + 54 + (i - scroll) * rowStride();
-            Theme.Button toggle = new Theme.Button(left + panelWidth - 102, y + 7, 42, 25,
-                    module.enabled() ? "ON" : "OFF", () -> { module.toggle(); save(); refreshRows(); }).selected(module.enabled());
+            int x = cardX(i - start), y = cardY(i - start);
+            var toggle = new Theme.Toggle(x + cardWidth - 41, y + 8, module.name(), module::enabled,
+                    () -> { module.toggle(); save(); });
             toggle.setTooltip(Tooltip.create(Component.literal("Toggle " + module.name())));
-            Theme.Button settings = new Theme.Button(left + panelWidth - 54, y + 7, 34, 25, "...",
-                    () -> minecraft.setScreen(new ModuleSettingsScreen(this, module, this::save)));
+            var settings = new Theme.Button(x + cardWidth - (compact ? 62 : 70), y + (compact ? 25 : 53), compact ? 51 : 59, compact ? 15 : 21,
+                    "Settings", () -> minecraft.setScreen(new ModuleSettingsScreen(this, module, this::save)));
             settings.setTooltip(Tooltip.create(Component.literal(module.name() + " settings and keybind")));
-            rows.add(addRenderableWidget(toggle));
-            rows.add(addRenderableWidget(settings));
+            rows.add(addRenderableWidget(toggle)); rows.add(addRenderableWidget(settings));
         }
     }
-
     private void save() {
         try { config.save(config.currentProfile()); error = ""; }
         catch (IOException | IllegalArgumentException exception) {
@@ -123,42 +123,70 @@ public final class ClickGuiScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        g.fill(0, 0, width, height, 0x99090710);
-        Theme.panel(g, left + 3, top + 5, panelWidth, panelHeight, 0x66000000);
-        Theme.panel(g, left, top, panelWidth, panelHeight, Theme.BACKGROUND);
-        g.drawString(font, "VOIDWARE", left + 14, top + 16, Theme.ACCENT, false);
-        g.drawString(font, "OFFLINE FIRST", left + 14, top + 32, Theme.MUTED, false);
-        g.fill(left + 112, top + 48, left + 113, top + panelHeight - 14, 0xFF342B45);
+        g.fill(0, 0, width, height, 0xB308090D);
+        Theme.panel(g, left + 4, top + 7, panelWidth, panelHeight, 0x55000000);
+        Theme.surface(g, left, top, panelWidth, panelHeight, Theme.BACKGROUND, Theme.BORDER);
+        g.fill(left + sidebar, top + 1, left + sidebar + 1, top + panelHeight - 1, Theme.BORDER);
+        Theme.mark(g, left + 16, top + 19, compact ? 18 : 23, Theme.ACCENT);
+        Theme.heading(g, compact ? "Void" : "VoidWare", left + (compact ? 41 : 47), top + 23, compact ? 1.1f : 1.2f, Theme.TEXT);
+        if (!compact) Theme.text(g, "PERSONAL WORKSPACE", left + 16, top + 59, Theme.MUTED, sidebar - 25);
+        Theme.heading(g, category == null ? "All modules" : titleCase(category.name()), contentX, top + (compact ? 17 : 23), compact ? 1.2f : 1.5f, Theme.TEXT);
+        if (!compact) Theme.text(g, "Fine-tune the way you play.", contentX, top + 47, Theme.MUTED);
+        int searchBoxX = compact ? contentX : left + panelWidth - 240;
+        int searchBoxY = top + (compact ? 35 : 16);
+        int searchWidth = compact ? contentWidth : 224;
+        Theme.surface(g, searchBoxX, searchBoxY, searchWidth, 27, 0xFF171820, Theme.BORDER);
+        g.renderOutline(searchBoxX + 9, searchBoxY + 8, 6, 6, Theme.MUTED);
+        Theme.line(g, searchBoxX + 14, searchBoxY + 13, searchBoxX + 18, searchBoxY + 17, 1, Theme.MUTED);
         List<Module> list = filtered();
-        for (int i = scroll; i < Math.min(list.size(), scroll + capacity()); i++) {
-            Module module = list.get(i);
-            int y = top + 54 + (i - scroll) * rowStride();
-            Theme.panel(g, left + 120, y, panelWidth - 132, rowStride() - 6, Theme.PANEL);
-            if (module.enabled()) g.fill(left + 120, y + 10, left + 122, y + 34, module.active() ? Theme.ACCENT : 0xFF70617F);
-            int textWidth = panelWidth - 238;
-            g.drawString(font, font.plainSubstrByWidth(module.name(), textWidth), left + 130, y + 8, Theme.TEXT, false);
-            g.drawString(font, font.plainSubstrByWidth(module.description(), textWidth), left + 130, y + 23, Theme.MUTED, false);
-            if (mouseX >= left + 120 && mouseX < left + panelWidth - 106 && mouseY >= y && mouseY < y + rowStride() - 6)
-                g.setTooltipForNextFrame(font, Component.literal(module.description() +
-                        (module.localOnly() ? " • Requires a private single-player world" : "")), mouseX, mouseY);
+        if (!compact) {
+            Theme.text(g, list.size() + " modules", contentX, top + 74, Theme.MUTED);
+            String active = modules.modules().stream().filter(Module::active).count() + " active";
+            Theme.text(g, active, left + panelWidth - Theme.textWidth(active) - 17, top + 74, Theme.ACCENT);
         }
-        String status = error.isEmpty() ? hud.context().status() + " | " + list.size() + " modules | RSHIFT / ESC close" : error;
-        g.drawString(font, font.plainSubstrByWidth(status, panelWidth - 138), left + 122,
-                top + panelHeight - 22, Theme.MUTED, false);
+        int start = scroll * columns;
+        for (int i = start; i < Math.min(list.size(), start + capacity()); i++) {
+            Module module = list.get(i);
+            int x = cardX(i - start), y = cardY(i - start);
+            boolean hovered = mouseX >= x && mouseX < x + cardWidth && mouseY >= y && mouseY < y + stride - 8;
+            Theme.surface(g, x, y, cardWidth, stride - 8, hovered ? 0xFF22232D : Theme.PANEL,
+                    module.enabled() ? 0xFF665180 : hovered ? 0xFF4A465D : Theme.BORDER);
+            if (!compact) Theme.icon(g, x + 11, y + 11, module.category().ordinal(), module.enabled() ? Theme.ACCENT : Theme.MUTED);
+            Theme.text(g, module.name(), x + (compact ? 10 : 30), y + 11, Theme.TEXT, cardWidth - (compact ? 57 : 80));
+            Theme.text(g, module.description(), x + 10, y + (compact ? 27 : 32), Theme.MUTED, cardWidth - (compact ? 81 : 20));
+            if (!compact) {
+                String state = module.active() ? "ACTIVE" : module.enabled() ? "WAITING FOR WORLD" : titleCase(module.category().name());
+                Theme.text(g, state, x + 11, y + 60, module.active() ? Theme.GREEN : module.enabled() ? Theme.ACCENT : Theme.MUTED, cardWidth - 92);
+            }
+            if (hovered && mouseX < x + cardWidth - 70) g.setTooltipForNextFrame(font,
+                    Component.literal(module.description() + (module.localOnly() ? " • Private single-player only" : "")), mouseX, mouseY);
+        }
+        if (list.isEmpty()) {
+            Theme.heading(g, "No matching modules", contentX + 12, listTop + 28, 1.25f, Theme.TEXT);
+            Theme.text(g, "Try a different search or category.", contentX + 12, listTop + 52, Theme.MUTED, contentWidth - 24);
+        }
+        int totalRows = (list.size() + columns - 1) / columns;
+        if (totalRows > visibleRows()) {
+            int trackHeight = visibleRows() * stride - 8, thumbHeight = Math.max(14, trackHeight * visibleRows() / totalRows);
+            int thumbY = listTop + (trackHeight - thumbHeight) * scroll / (totalRows - visibleRows());
+            g.fill(left + panelWidth - 8, listTop, left + panelWidth - 6, listTop + trackHeight, Theme.BORDER);
+            g.fill(left + panelWidth - 8, thumbY, left + panelWidth - 6, thumbY + thumbHeight, Theme.ACCENT);
+        }
+        Theme.text(g, "RSHIFT / ESC", left + 15, top + panelHeight - 16, Theme.MUTED, sidebar - 25);
+        String status = error.isEmpty() ? hud.context().status() + "  ·  " + config.currentProfile() : error;
+        Theme.text(g, status, contentX, top + panelHeight - 18, error.isEmpty() ? Theme.MUTED : 0xFFFFA9BD, contentWidth);
         super.render(g, mouseX, mouseY, delta);
     }
-
     @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-        scroll -= (int) Math.signum(vertical);
-        refreshRows();
-        return true;
+        scroll -= (int) Math.signum(vertical); refreshRows(); return true;
     }
-
     @Override public boolean keyPressed(KeyEvent event) {
         if (event.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) { onClose(); return true; }
+        if (event.key() == GLFW.GLFW_KEY_PAGE_DOWN || event.key() == GLFW.GLFW_KEY_PAGE_UP) {
+            scroll += event.key() == GLFW.GLFW_KEY_PAGE_DOWN ? visibleRows() : -visibleRows(); refreshRows(); return true;
+        }
         return super.keyPressed(event);
     }
-
     @Override public void onClose() { save(); minecraft.setScreen(parent); }
     @Override public boolean isPauseScreen() { return false; }
 }

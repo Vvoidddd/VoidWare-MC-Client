@@ -51,15 +51,15 @@ final class ModuleSettingsScreen extends Screen {
             int x = left + span / 2;
             int w = span / 2 - 16;
             if (setting instanceof BooleanSetting flag) {
-                addRenderableWidget(new Theme.Button(x, y, w, 24, flag.get() ? "Enabled" : "Disabled",
-                        () -> { flag.set(!flag.get()); save.run(); rebuildWidgets(); }));
+                addRenderableWidget(new Theme.Toggle(x + w - 32, y + 3, flag.name(), flag::get,
+                        () -> { flag.set(!flag.get()); save.run(); }));
             } else if (setting instanceof ModeSetting mode) {
                 addRenderableWidget(new Theme.Button(x, y, w, 24, mode.get(), () -> {
                     mode.set(mode.choices().get((mode.choices().indexOf(mode.get()) + 1) % mode.choices().size()));
                     save.run(); rebuildWidgets();
                 }));
             } else if (setting instanceof KeybindSetting key) {
-                addRenderableWidget(new Theme.Button(x, y, w, 24, binding == key ? "Press key / Delete clears" : "Key: " + key.get(),
+                addRenderableWidget(new Theme.Button(x, y, w, 24, binding == key ? "Press key / Delete clears" : key.get() == -1 ? "Unbound" : "Key: " + key.get(),
                         () -> { binding = key; rebuildWidgets(); }));
             } else {
                 EditBox input = addRenderableWidget(new EditBox(font, x + 5, y + 6, w - 48, 18, Component.literal(setting.name())));
@@ -89,17 +89,17 @@ final class ModuleSettingsScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        g.fill(0, 0, width, height, 0xBB090710);
-        Theme.panel(g, left, top, span, height - 40, Theme.BACKGROUND);
-        g.drawString(font, module.name(), left + 14, top + 12, Theme.ACCENT, false);
-        g.drawString(font, font.plainSubstrByWidth(module.description(), span - 28), left + 14, top + 28, Theme.MUTED, false);
+        g.fill(0, 0, width, height, 0xCC090A0E);
+        Theme.surface(g, left, top, span, height - 40, Theme.BACKGROUND, Theme.BORDER);
+        Theme.heading(g, module.name(), left + 14, top + 10, 1.35f, Theme.TEXT);
+        Theme.text(g, module.description(), left + 14, top + 28, Theme.MUTED, span - 28);
         for (int i = offset; i < Math.min(settings.size(), offset + count); i++) {
             int y = top + 46 + (i - offset) * 40;
-            Theme.panel(g, left + 10, y - 2, span - 20, 32, Theme.PANEL);
-            g.drawString(font, font.plainSubstrByWidth(settings.get(i).name(), span / 2 - 25), left + 18, y + 8, Theme.TEXT, false);
+            Theme.surface(g, left + 10, y - 2, span - 20, 32, Theme.PANEL, Theme.BORDER);
+            Theme.text(g, settings.get(i).name(), left + 18, y + 8, Theme.TEXT, span / 2 - 25);
         }
-        g.drawString(font, font.plainSubstrByWidth(error.isEmpty() ? "Scroll for more • Colors: #AARRGGBB" : error, span - 24),
-                left + 12, height - 57, error.isEmpty() ? Theme.MUTED : 0xFFFFA9BD, false);
+        Theme.text(g, error.isEmpty() ? "Scroll for more  ·  Changes save automatically" : error,
+                left + 12, height - 57, error.isEmpty() ? Theme.MUTED : 0xFFFFA9BD, span - 24);
         super.render(g, mouseX, mouseY, delta);
     }
 

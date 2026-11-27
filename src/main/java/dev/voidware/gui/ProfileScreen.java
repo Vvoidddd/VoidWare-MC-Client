@@ -32,6 +32,7 @@ final class ProfileScreen extends Screen {
         span = Math.min(500, width - 24); left = (width - span) / 2;
         name = addRenderableWidget(new EditBox(font, left + 16, 65, span - 32, 22, Component.literal("Profile name")));
         name.setMaxLength(48); name.setValue(config.currentProfile());
+        name.setBordered(false); name.setTextColor(Theme.TEXT); name.setTextShadow(false);
         int w = (span - 40) / 3;
         addRenderableWidget(new Theme.Button(left + 12, 102, w, 25, "Save as", () -> run(() -> {
             config.save(safeName()); config.load(safeName());
@@ -72,12 +73,16 @@ final class ProfileScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        g.fill(0, 0, width, height, Theme.BACKGROUND);
-        g.drawString(font, "CONFIGURATION / PROFILES", left + 12, 25, Theme.ACCENT, false);
-        g.drawString(font, "Profile name", left + 16, 49, Theme.MUTED, false);
-        g.drawString(font, font.plainSubstrByWidth(status, span - 24), left + 12, 177, Theme.TEXT, false);
-        g.drawString(font, "Imports: config/voidware/imports/<name>.json", left + 12, 193, Theme.MUTED, false);
-        g.drawString(font, "Exports: config/voidware/exports/<name>.json", left + 12, 207, Theme.MUTED, false);
+        g.fill(0, 0, width, height, 0xCC090A0E);
+        Theme.surface(g, left, 14, span, height - 28, Theme.BACKGROUND, Theme.BORDER);
+        Theme.heading(g, "Your profiles", left + 12, 26, 1.5f, Theme.TEXT);
+        Theme.text(g, "PROFILE NAME", left + 16, 49, Theme.MUTED);
+        Theme.surface(g, left + 10, 60, span - 20, 28, Theme.PANEL, Theme.BORDER);
+        Theme.text(g, status.isEmpty() ? "Save your setup. Switch between worlds." : status, left + 12, 177, Theme.TEXT, span - 24);
+        if (height >= 270) {
+            Theme.text(g, "Imports: config/voidware/imports/<name>.json", left + 12, 197, Theme.MUTED, span - 24);
+            Theme.text(g, "Exports: config/voidware/exports/<name>.json", left + 12, 212, Theme.MUTED, span - 24);
+        }
         super.render(g, mouseX, mouseY, delta);
     }
     @Override public void onClose() { minecraft.setScreen(parent); }

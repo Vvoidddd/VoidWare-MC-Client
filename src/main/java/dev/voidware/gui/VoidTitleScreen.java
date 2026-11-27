@@ -8,27 +8,23 @@ import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 
-/** Custom home screen, including compact layouts at Minecraft's larger GUI scales. */
+/** A restrained, original home screen with a compact layout for larger GUI scales. */
 public final class VoidTitleScreen extends TitleScreen {
+    private static final String WORDMARK = "VoidWare";
     private final long opened = System.nanoTime();
     private boolean wide;
-    private int menuX;
-    private int menuY;
-    private int menuWidth;
-    private int rowHeight;
-    private int rowGap;
-
+    private int menuX, menuY, menuWidth, rowHeight, rowGap;
     public VoidTitleScreen() { super(false); }
 
     @Override protected void init() {
         wide = width >= 560 && height >= 320;
-        menuWidth = Math.min(248, width - 48);
-        menuX = wide ? width - menuWidth - 42 : (width - menuWidth) / 2;
-        rowHeight = wide ? 42 : Math.max(18, Math.min(30, (height - 106) / 5));
-        rowGap = wide ? 7 : 5;
-        menuY = wide ? (height - (rowHeight + rowGap) * 5) / 2 : 62;
-        addMenu(0, "Singleplayer", "Enter your worlds", () -> minecraft.setScreen(new SelectWorldScreen(this)));
-        addMenu(1, "VoidWare modules", "Customize your experience", () -> minecraft.setScreen(VoidWareClient.configurationScreen(this)));
+        menuWidth = Math.min(250, width - 48);
+        menuX = wide ? width - menuWidth - 44 : (width - menuWidth) / 2;
+        rowHeight = wide ? Math.min(43, (height - 174) / 5) : Math.max(18, Math.min(31, (height - 112) / 5));
+        rowGap = wide ? 8 : 5;
+        menuY = wide ? (height - (rowHeight + rowGap) * 5) / 2 + 14 : 66;
+        addMenu(0, "Singleplayer", "Your next world starts here", () -> minecraft.setScreen(new SelectWorldScreen(this))).selected(true);
+        addMenu(1, "VoidWare modules", "Make every detail your own", () -> minecraft.setScreen(VoidWareClient.configurationScreen(this)));
         int onlineY = menuY + (rowHeight + rowGap) * 2;
         var multiplayer = addRenderableWidget(new Theme.Button(menuX, onlineY, menuWidth / 2 - 4, rowHeight,
                 "Multiplayer", () -> minecraft.setScreen(new JoinMultiplayerScreen(this))));
@@ -37,7 +33,7 @@ public final class VoidTitleScreen extends TitleScreen {
                 "Realms", () -> minecraft.setScreen(new com.mojang.realmsclient.RealmsMainScreen(this))));
         realms.active = minecraft.allowsMultiplayer();
         String fourth = FabricLoader.getInstance().isModLoaded("modmenu") ? "Installed mods" : "HUD & profiles";
-        addMenu(3, fourth, "Manage your installation", () -> {
+        addMenu(3, fourth, "A setup that feels like you", () -> {
             if (FabricLoader.getInstance().isModLoaded("modmenu")) minecraft.setScreen(ModMenuIntegration.modsScreen(this));
             else minecraft.setScreen(VoidWareClient.configurationScreen(this));
         });
@@ -46,51 +42,49 @@ public final class VoidTitleScreen extends TitleScreen {
                 () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))));
         addRenderableWidget(new Theme.Button(menuX + menuWidth / 2 + 4, bottom, menuWidth / 2 - 4, rowHeight, "Quit game", minecraft::stop));
     }
-
     private Theme.MenuButton addMenu(int row, String title, String subtitle, Runnable action) {
         return addRenderableWidget(new Theme.MenuButton(menuX, menuY + row * (rowHeight + rowGap), menuWidth, rowHeight,
-                title, rowHeight >= 34 ? subtitle : "", action));
+                title, rowHeight >= 35 ? subtitle : "", action));
     }
-
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        g.fillGradient(0, 0, width, height, 0xFF0B0912, 0xFF191025);
+        g.fillGradient(0, 0, width, height, 0xFF0D0E13, 0xFF17141F);
         double seconds = (System.nanoTime() - opened) / 1_000_000_000.0;
-        // Sparse, deterministic accents keep the backdrop calm and allocation-free.
-        for (int i = 0; i < 28; i++) {
-            int x = (i * 137 + 23) % Math.max(1, width);
-            int y = (int) ((i * 83 + seconds * (i % 3 + 1)) % Math.max(1, height));
-            g.fill(x, y, x + 1, y + 1, 0x665F477E);
+        // Original vector planes: quiet depth without shaders or a background texture.
+        int drift = (int) (Math.sin(seconds * .12) * 8);
+        for (int i = 0; i < 6; i++) {
+            int x = width / 2 + i * 74 + drift;
+            Theme.line(g, x, 0, x - height * .55f, height, 1, 0xFF201C2B);
         }
+        g.fillGradient(width / 2, 0, width, height, 0x00201B32, 0x442C203F);
         if (wide) {
-            g.fill(32, 42, 34, height - 42, 0xFF6B489B);
-            logo(g, 54, height / 2 - 75, 3.4F);
-            g.drawString(font, "A different kind of Minecraft.", 56, height / 2 - 19, Theme.TEXT, false);
-            g.drawString(font, "Local worlds. Personal control.", 56, height / 2, Theme.MUTED, false);
-            Theme.panel(g, 54, height / 2 + 28, 160, 24, 0xFF251D35);
-            g.drawString(font, "RIGHT SHIFT  /  MODULES", 64, height / 2 + 36, Theme.ACCENT, false);
-            g.drawString(font, "FABRIC  /  1.21.11", 56, height / 2 + 72, Theme.MUTED, false);
+            Theme.mark(g, 35, 27, 22, Theme.ACCENT);
+            Theme.text(g, "VOIDWARE", 67, 34, Theme.TEXT);
+            Theme.surface(g, width - 126, 27, 91, 22, 0xFF201C2B, 0xFF3B304E);
+            Theme.text(g, "LOCAL EDITION", width - 115, 34, Theme.ACCENT);
+            int heroY = height / 2 - 66;
+            Theme.text(g, "YOUR WORLD. YOUR RULES.", 44, heroY - 24, Theme.ACCENT);
+            Theme.heading(g, WORDMARK, 40, heroY, Math.min(3.8f, (menuX - 64) / (float) Theme.textWidth(WORDMARK)), Theme.TEXT);
+            Theme.text(g, "Minecraft, made personal.", 44, heroY + 54, Theme.TEXT);
+            Theme.text(g, "A considered set of tools for your local worlds.", 44, heroY + 73, Theme.MUTED, menuX - 70);
+            Theme.surface(g, 44, heroY + 109, 24, 22, 0xFF262230, 0xFF413650);
+            Theme.text(g, "R", 53, heroY + 116, Theme.ACCENT);
+            Theme.text(g, "Right Shift opens your workspace", 78, heroY + 116, Theme.MUTED, menuX - 100);
+            Theme.text(g, "JUMP BACK IN", menuX, menuY - 24, Theme.MUTED);
         } else {
-            logo(g, (width - (int) (font.width("VOIDWARE") * 2.4F)) / 2, 17, 2.4F);
-            g.drawCenteredString(font, "YOUR LOCAL WORLD, REIMAGINED", width / 2, 47, Theme.MUTED);
+            int titleWidth = (int) (Theme.textWidth(WORDMARK) * 2.2f);
+            int x = (width - titleWidth - 34) / 2;
+            Theme.mark(g, x, 19, 26, Theme.ACCENT);
+            Theme.heading(g, WORDMARK, x + 34, 20, 2.2f, Theme.TEXT);
+            Theme.text(g, "MINECRAFT, MADE PERSONAL", (width - Theme.textWidth("MINECRAFT, MADE PERSONAL")) / 2, 48, Theme.MUTED);
         }
-        Theme.panel(g, menuX - 9, menuY - 9, menuWidth + 18, (rowHeight + rowGap) * 5 + 11, 0x442C203B);
-        g.drawString(font, "VOIDWARE / DEV", 14, height - 16, Theme.MUTED, false);
-        String hint = "RSHIFT open / close";
-        g.drawString(font, hint, width - font.width(hint) - 14, height - 16, Theme.MUTED, false);
+        if (wide) g.hLine(35, width - 35, height - 38, Theme.BORDER);
+        Theme.text(g, "FABRIC  /  1.21.11", wide ? 35 : 14, height - 24, Theme.MUTED);
+        String hint = "Free. Personal. Yours.";
+        Theme.text(g, hint, width - Theme.textWidth(hint) - (wide ? 35 : 14), height - 24, Theme.MUTED);
         for (var child : children()) {
             if (child instanceof net.minecraft.client.gui.components.Renderable widget) widget.render(g, mouseX, mouseY, delta);
         }
     }
-
-    private void logo(GuiGraphics g, int x, int y, float scale) {
-        g.pose().pushMatrix();
-        g.pose().translate(x, y);
-        g.pose().scale(scale, scale);
-        g.drawString(font, "VOID", 0, 0, 0xFFF6F1FF, false);
-        g.drawString(font, "WARE", font.width("VOID"), 0, Theme.ACCENT, false);
-        g.pose().popMatrix();
-    }
-
     @Override public boolean shouldCloseOnEsc() { return false; }
     @Override public void onClose() { }
     @Override public boolean isPauseScreen() { return false; }
