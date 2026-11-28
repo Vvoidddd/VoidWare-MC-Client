@@ -19,7 +19,8 @@ class HudLayoutTest {
         widget.visible = false; widget.alignment = HudLayout.Alignment.RIGHT; widget.color = 0xFF123456;
         layout.save(file);
         HudLayout loaded = new HudLayout(); loaded.load(file);
-        assertEquals(32, loaded.widgets().size());
+        assertEquals(34, loaded.widgets().size());
+        assertTrue(loaded.widgets().values().stream().allMatch(w -> w.x >= 0 && w.x <= 1 && w.y >= 0 && w.y <= 1));
         assertFalse(loaded.widgets().get("Inventory").visible);
         assertFalse(loaded.widgets().get("PotionEffects").visible);
         var actual = loaded.widgets().get("Coordinates");

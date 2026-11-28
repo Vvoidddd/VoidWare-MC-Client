@@ -177,6 +177,7 @@ public final class VoidWareClientChecks implements FabricClientGameTest {
                 if (mc.getCameraEntity() != mc.player) throw new AssertionError("Freecam did not restore camera");
             });
         }
+        FeatureExpansionChecks.run(context);
     }
 
     private static void assertControlsVisible(ClientGameTestContext context) {

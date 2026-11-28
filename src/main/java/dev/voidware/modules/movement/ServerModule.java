@@ -30,7 +30,7 @@ public abstract class ServerModule extends Module {
     @Override public final void tick() {
         var targetServer = server;
         var targetId = playerId;
-        if (targetServer == null || targetId == null || targetServer != mc.getSingleplayerServer()) return;
+        if (targetServer == null || targetId == null || targetServer != mc.getSingleplayerServer() || !shouldUpdate()) return;
         targetServer.execute(() -> {
             var player = targetServer.getPlayerList().getPlayer(targetId);
             if (active() && targetServer == mc.getSingleplayerServer() && !targetServer.isPublished() && player != null) {
@@ -58,5 +58,6 @@ public abstract class ServerModule extends Module {
     }
 
     protected abstract void update(ServerPlayer player);
+    protected boolean shouldUpdate() { return true; }
     protected void restore(ServerPlayer player) { }
 }

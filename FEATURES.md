@@ -8,7 +8,7 @@ Blocked. Implemented does not mean gameplay has been verified.
 | Module registry, lifecycle, offline restrictions, keybind edges | Tested | Core JUnit tests; live multiplayer transition still unverified |
 | Eight setting types, profiles, imports, backups, recovery, world bindings | Tested | Core JUnit tests including hostile and oversized JSON |
 | Custom home screen and ClickGUI | Verified in Minecraft | Wide/compact screenshots; Right Shift opens/closes, Escape returns; search/settings/profile interaction checks still partial |
-| HUD/editor with 32 widgets | Tested / Implemented | Layout persistence/validation tested; live drawing unverified |
+| HUD/editor with 34 widgets | Tested / Implemented | Layout persistence/validation and default screen bounds tested; individual live displays still need visual checks |
 | AutoClicker, Criticals, Target Assist, Attack Cooldown | Implemented | Target Assist selects mobs, never players; hold Attack |
 | Speed, Step, Fly, NoFall | Runtime checks passed | Integrated-server attribute changes, flight grant/restoration, fall-damage prevention; actual movement and shutdown cases need further coverage |
 | Sprint, Jesus, SafeWalk | Implemented | Jesus provides water buoyancy, not lava walking; movement behavior remains unverified |
@@ -20,7 +20,7 @@ Blocked. Implemented does not mean gameplay has been verified.
 | Fullbright, PlayerESP, MobESP, Xray | Implemented | Fullbright enabled during live test; brightness and remaining visual behavior need targeted verification |
 | TimeControl, WeatherControl | Runtime checks passed | Integrated-world day time and clear weather asserted |
 | Coordinates, FPS, CPS, keystrokes, direction, biome, session, armor, target, active modules, world information | Implemented | HUD widgets, not duplicate toggle-only modules |
-| Windows installer and GitHub workflow | Tested locally | Actual setup EXE installs real Fabric and four mods; backup/reinstall/corruption checks pass; hosted Actions pending |
+| Windows installer and GitHub workflow | Tested locally and in Actions | Actual setup EXE installs real Fabric and four mods; backup/reinstall/corruption checks pass; Pages publishes only after required jobs pass |
 | Production release | Blocked | Inherited dependency advisories and missing in-game verification |
 
 The initial `runClient` attempt exited with Windows process code 1073807364. A retry
@@ -54,3 +54,20 @@ Test Xray enable/disable chunk rebuilds and shader/resource-pack compatibility s
 | 21 additional optional HUD widgets | Implemented / persistence tested | 32 total; new widgets hidden by default; large lists clipped to screen; individual live data displays still need visual checks |
 
 [Full requested expansion tracker](docs/FEATURE-ROADMAP.md): planned work is explicitly separate from shipped controls.
+
+## Expansion update 2
+
+| Feature | Status | Evidence / limits |
+|---|---|---|
+| AutoArmor, HotbarReplenish, AutoSorter | Runtime checks passed | Survival item conservation, better helmet selection, pause with inventory open, hotbar preservation and custom-name preservation; private worlds only |
+| AntiHunger, AntiLevitation | Runtime checks passed | Exhaustion cleared without refilling hunger; only levitation removed, other effects preserved |
+| NoJumpDelay, AutoMine | Runtime checks passed | Jump-delay accessor reset; attack input acquired/released; actual mining and jumping need further coverage |
+| AutoFish | Runtime checks passed | Cast and reel verified using a simulated synchronized bite flag; natural bite timing still needs a fishing session |
+| BowSpam | Runtime checks passed | Survival arrows and bow durability consumed, held Use restored on disable |
+| AutoShear, AutoMount, AutoEXP | Runtime checks passed | Sheep sheared, empty boat mounted, held experience bottles consumed through vanilla interactions |
+| AntiAFK, Parkour, TriggerBot | Implemented / startup checked | Idle jumping, edge jumping and crosshair mob attacks; individual behavior still needs targeted checks; no player targeting |
+| ExtraTooltips, LagDetector, ServerBrand, TPS | Implemented / partial tests | TPS sampling, cap, reset and silence tested; tooltip and lag-warning visuals remain unverified; TPS is an estimate |
+| Eight additional commands | Implemented / partial runtime checks | Invalid clip distances and local notifications checked; actual external connections/chat and shutdown deliberately not exercised against real sessions |
+| Website catalog and interactive demo | Tested | All 53 module IDs/settings match Java source; search, category counts, toggles, settings, profiles, HUD and keyboard controls exercised in DOM tests |
+
+`./gradlew build runClientGameTest` and `npm test` in `tools/site-tests` cover this batch. This is not a claim that all requested features or all possible defects are resolved.

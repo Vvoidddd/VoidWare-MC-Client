@@ -18,7 +18,7 @@ No GitHub sign-in is required. The site includes a SHA-256 checksum and links to
 exact source commit and build checks for that download.
 
 [Try the interactive menu](https://vvoidddd.github.io/VoidWare-MC-Client/#menu-demo)
-before installing: browse all 36 modules, change settings, arrange HUD widgets, and
+before installing: browse all 53 modules, change settings, arrange HUD widgets, and
 save demo profiles in your browser. This previews the interface; it does not run
 Minecraft or change your installed client.
 
@@ -86,7 +86,12 @@ or completed in-game verification. See [feature status](FEATURES.md),
 
 The menu now uses its own display density, independent of Minecraft's GUI scale, with a persistent category sidebar and two-column cards on ordinary desktop windows. Right Shift toggles it; Esc goes back.
 
-Update 1 adds AutoTool, AutoWalk, ArmorAlert, RotationLock and Zoom, plus 21 optional HUD widgets (32 total). New widgets start hidden; the editor previews only visible widgets and the selected widget.
+Update 2 adds AutoArmor, HotbarReplenish, AutoSorter, AutoFish, AutoMine, AntiAFK, Parkour, AntiLevitation, AntiHunger, AutoEXP, AutoShear, TriggerBot, BowSpam, NoJumpDelay, AutoMount, ExtraTooltips and LagDetector: **53 modules total**. ServerBrand and estimated TPS bring the HUD to **34 widgets**. Gameplay automation retains its private-world scope; TriggerBot targets mobs, never players.
+
+Additional commands: `/vw connect <host[:port]>`, `deathcoords`, `disconnect`, `notify <message>`, `send <message>`, `shutdown`, `hclip <distance>`, `vclip <distance>`. Clip commands work only in private worlds, accept finite distances within Â±64 blocks, and reject blocked destinations. `send` sends the requested message to the current server; `connect` changes servers; `shutdown` closes Minecraft.
+
+
+Update 1 added AutoTool, AutoWalk, ArmorAlert, RotationLock and Zoom, plus 21 optional HUD widgets (32 at that point). New widgets start hidden; the editor previews only visible widgets and the selected widget.
 
 Local commands use `/vw` (or `/voidware`): `help`, `modules`, `toggle <module>`, `bind <module_id> <key|NONE>`, `panic`, `coords`, `clear`, `credits`, `openfolder`, `reload`, `reset <module>`, `yaw <angle>`, `pitch <angle>`. For example: `/vw bind zoom C`. Commands are handled locally. AutoTool and AutoWalk retain the private-world gameplay scope.
 
@@ -94,7 +99,7 @@ The full requested expansion is tracked in [FEATURE-ROADMAP.md](docs/FEATURE-ROA
 
 ## Final JAR and automatic updates
 
-[Download the final mod JAR](https://vvoidddd.github.io/VoidWare-MC-Client/downloads/voidware.jar) · [SHA-256](https://vvoidddd.github.io/VoidWare-MC-Client/downloads/voidware.jar.sha256)
+[Download the final mod JAR](https://vvoidddd.github.io/VoidWare-MC-Client/downloads/voidware.jar) ï¿½ [SHA-256](https://vvoidddd.github.io/VoidWare-MC-Client/downloads/voidware.jar.sha256)
 
 GitHub Actions publishes the remapped runtime JAR as **VoidWare-Final-JAR**, and the successful main-branch deployment publishes the same JAR and `update.json` on Pages. The JAR still requires Fabric Loader and Fabric API; use the installer for a complete setup. This remains a development build, not a stable release.
 

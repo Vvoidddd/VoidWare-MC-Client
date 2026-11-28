@@ -32,5 +32,22 @@ public final class GameplayModules {
         manager.register(new ArmorAlert());
         manager.register(new RotationLock());
         manager.register(new dev.voidware.modules.render.Zoom());
+        manager.register(new AutoArmor());
+        manager.register(new HotbarReplenish());
+        manager.register(new AutoSorter());
+        manager.register(new AutoFish());
+        manager.register(new dev.voidware.modules.world.AutoMine());
+        manager.register(new AntiAFK());
+        manager.register(new Parkour());
+        manager.register(new AntiLevitation());
+        manager.register(new AntiHunger());
+        manager.register(new AutoEXP());
+        manager.register(new AutoShear());
+        manager.register(new TriggerBot());
+        manager.register(new BowSpam());
+        manager.register(new NoJumpDelay());
+        manager.register(new AutoMount());
+        manager.register(new dev.voidware.modules.render.ExtraTooltips());
+        manager.register(new dev.voidware.modules.render.LagDetector());
     }
 }

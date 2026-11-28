@@ -83,6 +83,7 @@ public final class VoidWareClient implements ClientModInitializer {
 
     private void tick(Minecraft client) {
         if (previousLevel != client.level) {
+            dev.voidware.hud.ServerMetrics.reset();
             MODULES.tick(new WorldContext(false, false));
             previousLevel = client.level;
         }

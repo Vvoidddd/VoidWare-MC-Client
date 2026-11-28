@@ -17,10 +17,10 @@ test('catalog covers all actual modules and their setting IDs', () => {
     assert.ok(module, match[1]); assert.equal(module.name, match[2]); assert.equal(module.description, match[3]); assert.equal(module.category.toUpperCase(), match[4]);
     assert.deepEqual(module.settings.map(s => s.id), [...java.matchAll(/new \w+Setting\("([^"]+)"/g)].map(m => m[1]));
   }
-  assert.equal(modules.length, 36); assert.deepEqual(modules.map(m => m.id).sort(), actual.sort());
-  assert.equal(matchingModules('Combat', '').length, 4);
+  assert.deepEqual(modules.map(m => m.id).sort(), actual.sort());
+  assert.equal(matchingModules('Combat', '').length, modules.filter(m => m.category === 'Combat').length);
   assert.equal(matchingModules('All modules', ' SPEED ').length, 2);
-  assert.equal(matchingModules('Misc', '').length, 0);
+  assert.equal(matchingModules('Misc', '').length, 1);
 });
 
 test('profile validation rejects unknown data and clamps numeric values', () => {
@@ -50,10 +50,12 @@ test('click through search, toggles, every settings panel, profiles, HUD, and ke
   const key = (node, key, code = key) => node.dispatchEvent(new window.KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true }));
   const dialog = doc.querySelector('dialog');
   const close = () => clickText('Close', dialog);
-  assert.equal(doc.querySelectorAll('.demo-card').length, 36);
-  clickText('Combat4'); assert.equal(doc.querySelectorAll('.demo-card').length, 4);
-  clickText('Misc0'); assert.match(doc.querySelector('.demo-empty').textContent, /No Misc modules/);
-  clickText('All modules36');
+  assert.equal(doc.querySelectorAll('.demo-card').length, modules.length);
+  clickText('Combat6'); assert.equal(doc.querySelectorAll('.demo-card').length, 6);
+  clickText('Misc1'); assert.equal(doc.querySelectorAll('.demo-card').length, 1);
+  input(byLabel('Search demo modules'), 'not-a-module'); assert.match(doc.querySelector('.demo-empty').textContent, /No matching modules/);
+  input(byLabel('Search demo modules'), '');
+  clickText('All modules' + modules.length);
   input(byLabel('Search demo modules'), 'autoclicker'); assert.equal(doc.querySelectorAll('.demo-card').length, 1);
   byLabel('Enable AutoClicker').click(); assert.equal(byLabel('Enable AutoClicker').getAttribute('aria-checked'), 'true');
   byLabel('AutoClicker settings').click(); input(dialog.querySelector('input[type=range]'), '14');
@@ -78,8 +80,8 @@ test('click through search, toggles, every settings panel, profiles, HUD, and ke
   assert.equal(JSON.parse(localStorage.getItem('voidware-menu-preview-v1')).state.hud[0].x, 1);
   const visibility = byLabel('Widget visible'); visibility.checked = false; visibility.dispatchEvent(new window.Event('input')); assert.equal(widget.style.opacity, '0.35'); close();
   key(doc.querySelector('#menu-demo'), 'Shift', 'ShiftRight'); assert.ok(doc.querySelector('.demo-closed'));
-  clickText('Open menu'); assert.equal(doc.querySelectorAll('.demo-card').length, 36);
+  clickText('Open menu'); assert.equal(doc.querySelectorAll('.demo-card').length, modules.length);
   key(doc.querySelector('#menu-demo'), 'Escape'); assert.ok(doc.querySelector('.demo-closed'));
-  doc.querySelector('#demo-reset').click(); assert.equal(doc.querySelectorAll('.demo-card').length, 36);
+  doc.querySelector('#demo-reset').click(); assert.equal(doc.querySelectorAll('.demo-card').length, modules.length);
   delete globalThis.document; delete globalThis.localStorage; delete globalThis.ResizeObserver; window.close();
 });

@@ -83,10 +83,15 @@ public final class HudManager {
             for (String name : new @NonNull String[] {"Coordinates", "Direction", "Biome", "Armor", "Target", "World"})
                 content.put(name, Objects.requireNonNull(List.of(name + " • join a world")));
             for (String name : new @NonNull String[] {"Name", "PlayerCount", "Weather", "IP", "Hunger", "Ping", "Durability",
-                    "Inventory", "Speed", "PotionEffects", "EntityList", "Position", "CrystalCounter"}) put(name, name + " • join a world");
+                    "Inventory", "Speed", "PotionEffects", "EntityList", "Position", "CrystalCounter", "ServerBrand", "TPS"}) put(name, name + " • join a world");
             return;
         }
         put("Name", player.getName().getString());
+        String brand = player.connection.serverBrand();
+        put("ServerBrand", "Server  " + (brand == null ? "unknown" : brand));
+        double tps = ServerMetrics.tps();
+        put("TPS", Double.isNaN(tps) || ServerMetrics.silentMillis(System.nanoTime()) > 5000 ? "TPS  waiting for server samples"
+                : Objects.requireNonNull(String.format(Locale.ROOT, "TPS  %.1f (estimated)", tps)));
         put("PlayerCount", "Players  " + player.connection.getOnlinePlayers().size());
         put("Weather", level.isThundering() ? "Thunderstorm" : level.isRaining() ? "Rain" : "Clear weather");
         var server = mc.getCurrentServer();

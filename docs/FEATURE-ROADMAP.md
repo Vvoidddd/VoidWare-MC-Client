@@ -9,12 +9,18 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 - Thirteen local commands under `/vw` and `/voidware`.
 - 21 optional HUD widgets added; 32 total including existing widgets and alternate labels. All new widgets default hidden.
 
+## Update 2
+
+- 17 additional modules; 53 total. Inventory automation pauses in menus and preserves item totals.
+- Eight more commands (22 including the updater command): connect, deathcoords, disconnect, hclip, notify, send, shutdown, vclip. Clip commands require a private world and reject blocked/out-of-bounds destinations.
+- ServerBrand and estimated TPS HUD widgets; 34 total. Defaults stay within the screen.
+- Minecraft 1.21.11 runtime checks cover armor/replenishment/sorting, hunger/effects, jump delay, mining input cleanup, fishing, bow firing, shearing, mounting and experience bottles. Other behavior remains marked separately in FEATURES.md.
+
 ## Next update groups
 
-1. Inventory and survival automation: armor, replenishment, fishing, sorting, alerts; verify item conservation and interrupted actions.
-2. Navigation and world tools: waypoints, pathfinding integration, building/mining workflows, movement; test restoration and world transitions.
-3. Combat and network features: specify each behavior and supported environment before implementation; do not treat historical exploits as available on 1.21.11.
-4. Chat, rendering, integrations, remaining commands and HUD: distinguish local displays from external services and server-provided data.
+1. Navigation and world tools: waypoints, pathfinding integration, building/mining workflows, movement; test restoration and world transitions.
+2. Combat and network features: specify each behavior and supported environment before implementation; do not treat historical exploits as available on 1.21.11.
+3. Chat, rendering, integrations, remaining commands and HUD: distinguish local displays from external services and server-provided data.
 
 ## Requested modules and interface features
 
@@ -23,31 +29,31 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 | AirPlace | Planned |
 | Anchor | Planned |
 | Announcer | Planned |
-| AntiAFK | Planned |
+| AntiAFK | Present — [source](../src/main/java/dev/voidware/modules/movement/AntiAFK.java); private-world gameplay scope |
 | AntiAim | Planned |
-| AntiHunger | Planned |
-| AntiLevitation | Planned |
+| AntiHunger | Present — [source](../src/main/java/dev/voidware/modules/player/AntiHunger.java); private-world gameplay scope |
+| AntiLevitation | Present — [source](../src/main/java/dev/voidware/modules/player/AntiLevitation.java); private-world gameplay scope |
 | AntiPacket | Planned |
 | AntiQuit | Planned |
 | AntiSpam | Planned |
 | ArmorAlert | Present — [source](../src/main/java/dev/voidware/modules/player/ArmorAlert.java) |
 | Aura | Planned |
 | AutoAccept | Planned |
-| AutoArmor | Planned |
+| AutoArmor | Present — [source](../src/main/java/dev/voidware/modules/player/AutoArmor.java); private-world gameplay scope |
 | AutoCrystal | Planned |
 | AutoDisconnect | Planned |
-| AutoEXP | Planned |
+| AutoEXP | Present — [source](../src/main/java/dev/voidware/modules/player/AutoEXP.java); private-world gameplay scope |
 | AutoEat | Present — [source](../src/main/java/dev/voidware/modules/player/AutoEat.java) |
-| AutoFish | Planned |
+| AutoFish | Present — [source](../src/main/java/dev/voidware/modules/player/AutoFish.java); private-world gameplay scope |
 | AutoHole | Planned |
-| AutoMine | Planned |
-| AutoMount | Planned |
+| AutoMine | Present — [source](../src/main/java/dev/voidware/modules/world/AutoMine.java); private-world gameplay scope |
+| AutoMount | Present — [source](../src/main/java/dev/voidware/modules/player/AutoMount.java); private-world gameplay scope |
 | AutoNametag | Planned |
 | AutoReconnect | Planned |
 | AutoReply | Planned |
 | AutoRespawn | Present — [source](../src/main/java/dev/voidware/modules/player/AutoRespawn.java) |
-| AutoShear | Planned |
-| AutoSorter | Planned |
+| AutoShear | Present — [source](../src/main/java/dev/voidware/modules/player/AutoShear.java); private-world gameplay scope |
+| AutoSorter | Present — [source](../src/main/java/dev/voidware/modules/player/AutoSorter.java); private-world gameplay scope |
 | AutoSurround | Planned |
 | AutoTool | Present — [source](../src/main/java/dev/voidware/modules/player/AutoTool.java) |
 | AutoTotem | Present — [source](../src/main/java/dev/voidware/modules/player/AutoTotem.java) |
@@ -68,7 +74,7 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 | Borders | Planned |
 | BossStack | Planned |
 | BowAimbot | Planned |
-| BowSpam | Planned |
+| BowSpam | Present — [source](../src/main/java/dev/voidware/modules/combat/BowSpam.java); private-world gameplay scope |
 | BreadCrumbs | Planned |
 | BreakESP | Planned |
 | Capes | Planned |
@@ -97,7 +103,7 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 | ExtraScreenshot | Planned |
 | ExtraSign | Planned |
 | ExtraTab | Planned |
-| ExtraTooltips | Planned |
+| ExtraTooltips | Present — [source](../src/main/java/dev/voidware/modules/render/ExtraTooltips.java); client display |
 | FancyChat | Planned |
 | FastBreak | Present — [source](../src/main/java/dev/voidware/modules/world/FastBreak.java) |
 | FastPlace | Present — [source](../src/main/java/dev/voidware/modules/player/FastPlace.java) |
@@ -116,13 +122,13 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 | Hitmarkers | Planned |
 | HoleESP | Planned |
 | HoleFiller | Planned |
-| HotbarReplenish | Planned |
+| HotbarReplenish | Present — [source](../src/main/java/dev/voidware/modules/player/HotbarReplenish.java); private-world gameplay scope |
 | IceSpeed | Planned |
 | Ignite | Planned |
 | InventoryCleaner | Planned |
 | InventoryMove | Present — [source](../src/main/java/dev/voidware/modules/player/InventoryMove.java) |
 | Jesus | Present — [source](../src/main/java/dev/voidware/modules/movement/Jesus.java) |
-| LagDetector | Planned |
+| LagDetector | Present — [source](../src/main/java/dev/voidware/modules/render/LagDetector.java); client display |
 | LagReducer | Planned |
 | Language | Planned |
 | LiquidInteract | Planned |
@@ -136,14 +142,14 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 | NoFall | Present — [source](../src/main/java/dev/voidware/modules/movement/NoFall.java) |
 | NoForceRotate | Planned |
 | NoGlitchBlocks | Planned |
-| NoJumpDelay | Planned |
+| NoJumpDelay | Present — [source](../src/main/java/dev/voidware/modules/movement/NoJumpDelay.java); private-world gameplay scope |
 | NoMineAnimation | Planned |
 | NoRender | Planned |
 | NoSlow | Planned |
 | Notifier | Planned |
 | Nuker | Present — [source](../src/main/java/dev/voidware/modules/world/Nuker.java) |
 | PacketLogger | Planned |
-| Parkour | Planned |
+| Parkour | Present — [source](../src/main/java/dev/voidware/modules/movement/Parkour.java); private-world gameplay scope |
 | Phase | Planned |
 | PingSpoof | Planned |
 | PortalGodMode | Planned |
@@ -176,7 +182,7 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 | Trajectories | Planned |
 | Translate | Planned |
 | TridentTweaks | Planned |
-| TriggerBot | Planned |
+| TriggerBot | Present — [source](../src/main/java/dev/voidware/modules/combat/TriggerBot.java); private-world gameplay scope |
 | Velocity | Planned |
 | ViewClip | Planned |
 | ViewModel | Planned |
@@ -195,22 +201,22 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 | bind | Present — `/vw bind` |
 | breed | Planned |
 | clear | Present — `/vw clear` |
-| connect | Planned |
+| connect | Present — `/vw connect` |
 | coords | Present — `/vw coords` |
 | credits | Present — `/vw credits` |
-| deathcoords | Planned |
-| disconnect | Planned |
+| deathcoords | Present — `/vw deathcoords` |
+| disconnect | Present — `/vw disconnect` |
 | drawn | Planned |
 | enemy | Planned |
 | fakeplayer | Planned |
 | findstronghold | Planned |
 | friend | Planned |
-| hclip | Planned |
+| hclip | Present — `/vw hclip` |
 | help | Present — `/vw help` |
 | macro | Planned |
 | modules | Present — `/vw modules` |
 | namemc | Planned |
-| notify | Planned |
+| notify | Present — `/vw notify` |
 | openfolder | Present — `/vw openfolder` |
 | panic | Present — `/vw panic` |
 | peek | Planned |
@@ -219,12 +225,12 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 | prefix | Planned |
 | reload | Present — `/vw reload` |
 | reset | Present — `/vw reset` |
-| send | Planned |
-| shutdown | Planned |
+| send | Present — `/vw send` |
+| shutdown | Present — `/vw shutdown` |
 | test | Planned |
 | toggle | Present — `/vw toggle` |
 | travel | Planned |
-| vclip | Planned |
+| vclip | Present — `/vw vclip` |
 | yaw | Present — `/vw yaw` |
 
 ## Requested HUD elements
@@ -236,7 +242,7 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 | Keystrokes | Present |
 | Biome | Present |
 | PlayerCount | Present |
-| ServerBrand | Planned — needs a defined data source/rendering behavior |
+| ServerBrand | Present |
 | Weather | Present |
 | DubCounter | Planned — needs a defined data source/rendering behavior |
 | BindList | Present |
@@ -251,7 +257,7 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 | Queue | Planned — needs a defined data source/rendering behavior |
 | Watermark | Present |
 | FPS | Present |
-| TPS | Planned — needs a defined data source/rendering behavior |
+| TPS | Present — estimated from server-time packets; waiting until sampled |
 | Ping | Present |
 | Time | Present |
 | Position | Present |
@@ -277,11 +283,11 @@ Separate reference entries can overlap the above. Removed historical features ar
 | AimAssist | Planned / compatibility review |
 | AirPlace | Planned / compatibility review |
 | AnchorAura | Planned / compatibility review |
-| AntiAFK | Planned / compatibility review |
+| AntiAFK | Present — [source](../src/main/java/dev/voidware/modules/movement/AntiAFK.java); private-world gameplay scope |
 | AntiBlind | Planned / compatibility review |
 | AntiCactus | Planned / compatibility review |
 | AntiEntityPush | Planned / compatibility review |
-| AntiHunger | Planned / compatibility review |
+| AntiHunger | Present — [source](../src/main/java/dev/voidware/modules/player/AntiHunger.java); private-world gameplay scope |
 | AntiFire | Planned / compatibility review |
 | Wurst 6 | Planned / compatibility review |
 | AntiKnockback | Planned / compatibility review |
@@ -290,16 +296,16 @@ Separate reference entries can overlap the above. Removed historical features ar
 | AntiWaterPush | Planned / compatibility review |
 | AntiWobble | Planned / compatibility review |
 | ArrowDMG | Planned / compatibility review |
-| AutoArmor | Planned / compatibility review |
+| AutoArmor | Present — [source](../src/main/java/dev/voidware/modules/player/AutoArmor.java); private-world gameplay scope |
 | AutoBuild | Existing counterpart; parity review pending |
 | AutoComplete | Planned / compatibility review |
 | AutoDrop | Planned / compatibility review |
 | AutoEat | Existing counterpart; parity review pending |
 | AutoFarm | Planned / compatibility review |
-| AutoFish | Planned / compatibility review |
+| AutoFish | Present — [source](../src/main/java/dev/voidware/modules/player/AutoFish.java); private-world gameplay scope |
 | AutoLeave | Planned / compatibility review |
 | AutoLibrarian | Planned / compatibility review |
-| AutoMine | Planned / compatibility review |
+| AutoMine | Present — [source](../src/main/java/dev/voidware/modules/world/AutoMine.java); private-world gameplay scope |
 | AutoPotion | Planned / compatibility review |
 | AutoReconnect | Planned / compatibility review |
 | AutoRespawn | Existing counterpart; parity review pending |
@@ -406,7 +412,7 @@ Separate reference entries can overlap the above. Removed historical features ar
 | OP-Sign | Planned / compatibility review |
 | Overlay | Planned / compatibility review |
 | Panic | Planned / compatibility review |
-| Parkour | Planned / compatibility review |
+| Parkour | Present — [source](../src/main/java/dev/voidware/modules/movement/Parkour.java); private-world gameplay scope |
 | Phase | Planned / compatibility review |
 | PlayerESP | Existing counterpart; parity review pending |
 | PlayerFinder | Planned / compatibility review |
@@ -441,7 +447,7 @@ Separate reference entries can overlap the above. Removed historical features ar
 | TP-Aura | Planned / compatibility review |
 | Trajectories | Planned / compatibility review |
 | TreeBot | Planned / compatibility review |
-| TriggerBot | Planned / compatibility review |
+| TriggerBot | Present — [source](../src/main/java/dev/voidware/modules/combat/TriggerBot.java); private-world gameplay scope |
 | TrollPotion | Planned / compatibility review |
 | TrueSight | Planned / compatibility review |
 | Tunneller | Planned / compatibility review |

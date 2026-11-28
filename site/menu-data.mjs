@@ -469,4 +469,151 @@ export const modules = [
     }
   ]
 }
+,
+{
+  "id": "bow_spam",
+  "name": "BowSpam",
+  "description": "Repeatedly draw and release a held bow; arrows and durability are consumed normally.",
+  "category": "Combat",
+  "settings": [
+    {
+      "id": "draw",
+      "name": "Bow draw ticks",
+      "type": "Integer",
+      "value": 5,
+      "min": 3,
+      "max": 20
+    }
+  ]
+},
+{
+  "id": "trigger_bot",
+  "name": "TriggerBot",
+  "description": "Attack a visible mob under the crosshair when the attack cooldown is full.",
+  "category": "Combat",
+  "settings": []
+},
+{
+  "id": "anti_afk",
+  "name": "AntiAFK",
+  "description": "Jump periodically while idle on solid ground; never walk toward hazards.",
+  "category": "Movement",
+  "settings": [
+    {
+      "id": "interval",
+      "name": "Idle seconds before jump",
+      "type": "Integer",
+      "value": 30,
+      "min": 5,
+      "max": 300
+    }
+  ]
+},
+{
+  "id": "no_jump_delay",
+  "name": "NoJumpDelay",
+  "description": "Remove the normal jump cooldown while active in a private world.",
+  "category": "Movement",
+  "settings": []
+},
+{
+  "id": "parkour",
+  "name": "Parkour",
+  "description": "Jump when moving forward toward an unsupported edge; sneaking suppresses jumps.",
+  "category": "Movement",
+  "settings": []
+},
+{
+  "id": "anti_hunger",
+  "name": "AntiHunger",
+  "description": "Clear exhaustion in private worlds; does not refill hunger or alter health.",
+  "category": "Player",
+  "settings": []
+},
+{
+  "id": "anti_levitation",
+  "name": "AntiLevitation",
+  "description": "Remove levitation in private worlds without clearing other potion effects.",
+  "category": "Player",
+  "settings": []
+},
+{
+  "id": "auto_armor",
+  "name": "AutoArmor",
+  "description": "Equip stronger armor by protection and durability; preserve binding curses and equipped elytra.",
+  "category": "Player",
+  "settings": []
+},
+{
+  "id": "auto_exp",
+  "name": "AutoEXP",
+  "description": "Throw the experience bottles held in your main hand at a controlled rate.",
+  "category": "Player",
+  "settings": [
+    {
+      "id": "interval",
+      "name": "Ticks between bottles",
+      "type": "Integer",
+      "value": 4,
+      "min": 2,
+      "max": 40
+    }
+  ]
+},
+{
+  "id": "auto_fish",
+  "name": "AutoFish",
+  "description": "Cast the held fishing rod and reel in your own bobber when a bite is detected.",
+  "category": "Player",
+  "settings": []
+},
+{
+  "id": "auto_mount",
+  "name": "AutoMount",
+  "description": "Mount a nearby empty boat, rideable minecart or tamed saddled horse while empty-handed.",
+  "category": "Player",
+  "settings": []
+},
+{
+  "id": "auto_shear",
+  "name": "AutoShear",
+  "description": "Use held shears on nearby visible adult sheep; respects normal durability and drops.",
+  "category": "Player",
+  "settings": []
+},
+{
+  "id": "auto_sorter",
+  "name": "AutoSorter",
+  "description": "Sort the main inventory by item ID; keep hotbar, armor and item components unchanged.",
+  "category": "Player",
+  "settings": []
+},
+{
+  "id": "hotbar_replenish",
+  "name": "HotbarReplenish",
+  "description": "Top up half-empty hotbar stacks from matching inventory items without moving other stacks.",
+  "category": "Player",
+  "settings": []
+},
+{
+  "id": "extra_tooltips",
+  "name": "ExtraTooltips",
+  "description": "Show registry IDs, stack limits and exact durability in item tooltips.",
+  "category": "Render",
+  "settings": []
+},
+{
+  "id": "lag_detector",
+  "name": "LagDetector",
+  "description": "Warn when server time updates stop for five seconds; clear the alert when updates resume.",
+  "category": "Misc",
+  "settings": []
+},
+{
+  "id": "auto_mine",
+  "name": "AutoMine",
+  "description": "Hold Attack while pointing at a block; pause for screens and freecam.",
+  "category": "World",
+  "settings": []
+}
 ];

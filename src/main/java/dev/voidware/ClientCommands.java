@@ -14,7 +14,7 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.lit
 
 /** Local slash commands: Fabric consumes these instead of sending them to the server. */
 public final class ClientCommands {
-    private static final String HELP = "help modules toggle bind panic coords clear credits openfolder reload reset yaw pitch updates";
+    private static final String HELP = "help modules toggle bind panic coords clear credits openfolder reload reset yaw pitch updates notify deathcoords disconnect shutdown hclip vclip connect send";
     private ClientCommands() { }
 
     public static void register() {
@@ -37,6 +37,48 @@ public final class ClientCommands {
             switch (parts[0].toLowerCase(Locale.ROOT)) {
                 case "help" -> message("/vw " + HELP.replace(" ", " | "));
                 case "updates" -> message(java.util.Objects.requireNonNull(dev.voidware.update.AutoUpdater.command(arg)));
+                case "notify" -> {
+                    if (arg.isBlank() || arg.length() > 256) throw new IllegalArgumentException("Usage: /vw notify <text up to 256 characters>");
+                    message(arg);
+                }
+                case "deathcoords" -> {
+                    var player = mc.player;
+                    if (player == null) throw new IllegalArgumentException("Join a world first");
+                    var death = player.getLastDeathLocation().orElseThrow(() -> new IllegalArgumentException("No death location recorded"));
+                    message(death.dimension().identifier() + "  " + death.pos().getX() + " " + death.pos().getY() + " " + death.pos().getZ());
+                }
+                case "disconnect" -> { VoidWareClient.save(); mc.disconnectWithSavingScreen(); }
+                case "shutdown" -> { VoidWareClient.save(); mc.stop(); }
+                case "send" -> {
+                    var player = mc.player;
+                    if (player == null || arg.isBlank() || arg.length() > 256) throw new IllegalArgumentException("Usage in a world: /vw send <chat message>");
+                    player.connection.sendChat(arg);
+                }
+                case "connect" -> {
+                    if (arg.isBlank() || arg.length() > 255 || arg.chars().anyMatch(Character::isWhitespace))
+                        throw new IllegalArgumentException("Usage: /vw connect <host[:port]>");
+                    var address = net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(arg);
+                    if (address.getHost().isEmpty()) throw new IllegalArgumentException("Invalid server address");
+                    VoidWareClient.save();
+                    net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new dev.voidware.gui.VoidTitleScreen(), mc, address,
+                            new net.minecraft.client.multiplayer.ServerData("VoidWare connection", arg, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null);
+                }
+                case "hclip", "vclip" -> {
+                    if (!dev.voidware.world.LocalWorld.allowed(mc)) throw new IllegalArgumentException("Clipping requires a private single-player world");
+                    double distance = Double.parseDouble(arg);
+                    if (!Double.isFinite(distance) || Math.abs(distance) > 64) throw new IllegalArgumentException("Distance must be finite and within -64..64");
+                    boolean vertical = parts[0].equalsIgnoreCase("vclip");
+                    dev.voidware.world.LocalWorld.execute(mc, player -> {
+                        double yaw = Math.toRadians(player.getYRot());
+                        double dx = vertical ? 0 : -Math.sin(yaw) * distance, dy = vertical ? distance : 0, dz = vertical ? 0 : Math.cos(yaw) * distance;
+                        var box = player.getBoundingBox().move(dx, dy, dz);
+                        if (!player.level().noCollision(player, box) || !player.level().getWorldBorder().isWithinBounds(box)
+                                || box.minY < player.level().getMinY() || box.maxY > player.level().getMaxY()) {
+                            mc.execute(() -> message("Destination is obstructed or outside the world")); return;
+                        }
+                        player.teleportTo(player.getX() + dx, player.getY() + dy, player.getZ() + dz);
+                    });
+                }
                 case "modules" -> message(Objects.requireNonNull(String.join(", ", VoidWareClient.modules().modules().stream().map(m -> m.id() + (m.enabled() ? " [on]" : "")).toList())));
                 case "toggle" -> { var module = module(arg); module.toggle(); VoidWareClient.save(); message(module.name() + (module.enabled() ? " enabled" : " disabled")); }
                 case "bind" -> {

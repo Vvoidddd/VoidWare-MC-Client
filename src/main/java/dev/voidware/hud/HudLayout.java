@@ -62,9 +62,9 @@ public final class HudLayout {
         }
         @NonNull String[] extra = {"Name", "Profile", "PlayerCount", "Weather", "BindList", "IP", "Memory", "Hunger",
                 "Logo", "Watermark", "Ping", "Time", "Durability", "Inventory", "OnlineTime", "Speed",
-                "PotionEffects", "EntityList", "Position", "FeatureList", "CrystalCounter"};
+                "PotionEffects", "EntityList", "Position", "FeatureList", "CrystalCounter", "ServerBrand", "TPS"};
         for (int i = 0; i < extra.length; i++) {
-            Widget widget = new Widget(.15 + (i / 7) * .3, .03 + (i % 7) * .13);
+            Widget widget = new Widget(.1 + (i % 3) * .3, .03 + (i / 3 % 8) * .12);
             widget.visible = false;
             widgets.put(extra[i], widget);
         }
