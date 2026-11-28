@@ -32,12 +32,20 @@ Both CI platforms run these checks. The DOM tests exercise controls and state;
 they do not replace visual browser checks. Demo profiles use a separate browser
 storage key and never modify Minecraft configuration.
 
-`./gradlew nullabilityCheck` runs Eclipse ECJ 3.46.100 with the editor's JSpecify
+`./gradlew nullabilityCheck` checks main and unit-test sources using Eclipse ECJ 3.46.100 with the editor's JSpecify
 annotation analysis and fails on warnings. It is also part of `check` / `build`, so
 both CI platforms enforce it. Reports are under `build/reports/nullability`.
 Package defaults declare non-null contracts; optional Minecraft/lifecycle state uses
 `@Nullable` and checked local snapshots. Library boundaries without annotations use
 explicit validation. Do not disable IDE null analysis to hide a diagnostic.
+
+VS Code imports dependencies from Gradle, including Loom's remapped Baritone and
+Mod Menu JARs. Workspace settings enable automatic build-configuration updates.
+If an already-open editor still reports unresolved imports after a build-file change,
+run **Java: Reload Projects** from the command palette and let the Gradle import finish.
+Do not add raw release JARs to `java.project.referencedLibraries`: they use production
+Minecraft mappings, while development sources use Mojang mappings. The regular
+`build` task checks imports and test nullability without suppressing diagnostics.
 
 Run `./gradlew runClientGameTest` for the Fabric client integration test. It launches
 an isolated game under `build/run/clientGameTest`, exercises the custom title screen,

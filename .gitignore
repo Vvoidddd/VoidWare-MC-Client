@@ -3,7 +3,8 @@ build/
 run/
 .idea/
 *.iml
-.vscode/
+.vscode/*
+!.vscode/settings.json
 *.log
 logs/
 node_modules/

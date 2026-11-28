@@ -6,13 +6,13 @@ import dev.voidware.setting.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CoreTest {
     private static final String TRAVEL = "travel";
-    @TempDir Path temporary;
     static final class Probe extends Module {
         final NumberSetting speed = setting(new NumberSetting("speed", "Speed", 1, 0, 5));
         int starts;
@@ -74,14 +74,14 @@ class CoreTest {
         assertThrows(IllegalArgumentException.class, () -> new KeybindSetting("key", "Key", 999));
         assertThrows(IllegalArgumentException.class, () -> new BooleanSetting("bool", "Boolean", false).fromJson(new JsonPrimitive("true")));
         assertThrows(IllegalArgumentException.class, () -> new StringSetting("text", "Text", "bad\n", 20));
-        ModeSetting mode = new ModeSetting("mode", "Mode", "a", List.of("a", "b"));
+        ModeSetting mode = new ModeSetting("mode", "Mode", "a", Objects.requireNonNull(List.of("a", "b")));
         assertThrows(IllegalArgumentException.class, () -> mode.set("c"));
         ColorSetting color = new ColorSetting("color", "Color", 0xffaabbcc);
         ColorSetting restored = new ColorSetting("color", "Color", 0); restored.fromJson(color.toJson());
         assertEquals(color.get(), restored.get());
     }
 
-    @Test void profilesRoundTripRecoveryAndBackups() throws Exception {
+    @Test void profilesRoundTripRecoveryAndBackups(@TempDir Path temporary) throws Exception {
         ModuleManager manager = new ModuleManager(); Probe module = new Probe(); manager.register(module);
         ConfigManager config = new ConfigManager(temporary, manager);
         module.setEnabled(true); module.speed.set(4.0); module.keybind().set(65); config.save(TRAVEL);
@@ -91,7 +91,7 @@ class CoreTest {
         assertTrue(Files.exists(temporary.resolve("travel.json.bak")));
         String backup = Files.readString(temporary.resolve("travel.json.bak"));
         config.save(TRAVEL); assertEquals(backup, Files.readString(temporary.resolve("travel.json.bak")));
-        Path exported = temporary.resolve("export.json"); config.exportProfile(TRAVEL, exported);
+        Path exported = Objects.requireNonNull(temporary.resolve("export.json")); config.exportProfile(TRAVEL, exported);
         config.importProfile(exported, "copy"); assertTrue(config.profiles().contains("copy"));
         config.bindWorld("world/with spaces", TRAVEL); assertEquals(TRAVEL, config.profileForWorld("world/with spaces"));
         config.loadForWorld("world/with spaces"); assertEquals(TRAVEL, config.currentProfile());
@@ -100,7 +100,7 @@ class CoreTest {
         try (var files = Files.list(temporary)) { assertTrue(files.anyMatch(path -> path.getFileName().toString().startsWith("travel.json.invalid-"))); }
     }
 
-    @Test void hostileProfilesNeverMutateExistingState() throws Exception {
+    @Test void hostileProfilesNeverMutateExistingState(@TempDir Path temporary) throws Exception {
         ModuleManager manager = new ModuleManager(); Probe module = new Probe(); manager.register(module);
         ConfigManager config = new ConfigManager(temporary, manager); module.speed.set(3.0);
         assertThrows(IllegalArgumentException.class, () -> config.save("../escape"));
@@ -109,7 +109,7 @@ class CoreTest {
         assertThrows(IllegalArgumentException.class, () -> config.save("hud"));
         Files.writeString(temporary.resolve("hud.json"), "{}");
         assertFalse(config.profiles().contains("hud"));
-        Path hostile = temporary.resolve("hostile.txt");
+        Path hostile = Objects.requireNonNull(temporary.resolve("hostile.txt"));
         Files.writeString(hostile, "[".repeat(40) + "]".repeat(40));
         assertThrows(IllegalArgumentException.class, () -> config.importProfile(hostile, "unsafe"));
         Files.writeString(hostile, "x".repeat(1_048_577));
