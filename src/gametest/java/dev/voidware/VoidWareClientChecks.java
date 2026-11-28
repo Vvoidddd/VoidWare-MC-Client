@@ -54,6 +54,10 @@ public final class VoidWareClientChecks implements FabricClientGameTest {
             screen.mouseReleased(event);
         });
         context.takeScreenshot("voidware-modules-high-gui-scale");
+        context.getInput().setCursorPos(400, 250);
+        context.waitTicks(2);
+        context.takeScreenshot("voidware-menu-tooltip");
+        context.getInput().setCursorPos(0, 0);
         context.runOnClient(mc -> { mc.options.guiScale().set(2); mc.resizeDisplay(); });
 
         context.getInput().pressKey(GLFW.GLFW_KEY_RIGHT_SHIFT);

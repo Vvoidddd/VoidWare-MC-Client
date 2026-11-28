@@ -14,7 +14,6 @@ import org.jspecify.annotations.NonNull;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -114,10 +113,8 @@ public final class ClickGuiScreen extends MenuScreen {
             int x = cardX(i - start), y = cardY(i - start);
             var toggle = new Theme.Toggle(x + cardWidth - 41, y + 8, module.name(), module::enabled,
                     () -> { module.toggle(); save(); });
-            toggle.setTooltip(Tooltip.create(Component.literal("Toggle " + module.name())));
             var settings = new Theme.Button(x + cardWidth - (compact ? 62 : 70), y + (compact ? 25 : 53), compact ? 51 : 59, compact ? 15 : 21,
                     "Settings", () -> minecraft.setScreen(new ModuleSettingsScreen(this, module, this::save)));
-            settings.setTooltip(Tooltip.create(Component.literal(module.name() + " settings and keybind")));
             rows.add(addRenderableWidget(toggle)); rows.add(addRenderableWidget(settings));
         }
     }
@@ -130,6 +127,7 @@ public final class ClickGuiScreen extends MenuScreen {
     }
 
     @Override protected void renderMenu(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        String tooltip = "";
         g.fill(0, 0, width, height, 0xB308090D);
         Theme.panel(g, left + 4, top + 7, panelWidth, panelHeight, 0x55000000);
         Theme.surface(g, left, top, panelWidth, panelHeight, Theme.BACKGROUND, Theme.BORDER);
@@ -170,8 +168,8 @@ public final class ClickGuiScreen extends MenuScreen {
                 String state = module.active() ? "ACTIVE" : module.enabled() ? "WAITING FOR WORLD" : titleCase(module.category());
                 Theme.text(g, state, x + 11, y + 60, module.active() ? Theme.GREEN : module.enabled() ? Theme.ACCENT : Theme.MUTED, cardWidth - 92);
             }
-            if (hovered && mouseX < x + cardWidth - 70) g.setTooltipForNextFrame(font,
-                    Component.literal(module.description() + (module.localOnly() ? " • Private single-player only" : "")), mouseX, mouseY);
+            if (hovered && mouseX < x + cardWidth - 70)
+                tooltip = module.description() + (module.localOnly() ? " • Private single-player only" : "");
         }
         if (list.isEmpty()) {
             Theme.heading(g, "No matching modules", contentX + 12, listTop + 28, 1.25f, Theme.TEXT);
@@ -188,6 +186,16 @@ public final class ClickGuiScreen extends MenuScreen {
         String status = error.isEmpty() ? hud.context().status() + "  ·  " + config.currentProfile() : error;
         Theme.text(g, status, contentX, top + panelHeight - 18, error.isEmpty() ? Theme.MUTED : 0xFFFFA9BD, contentWidth);
         renderWidgets(g, mouseX, mouseY, delta);
+        if (!tooltip.isEmpty()) {
+            // Draw inside the menu transform; vanilla deferred tooltips use the game's HUD coordinates.
+            int w = Math.min(280, width - 24);
+            var lines = font.split(Theme.text(tooltip), w - 16);
+            int h = lines.size() * 11 + 14;
+            int x = Math.clamp(mouseX + 12, 8, Math.max(8, width - w - 8));
+            int y = Math.clamp(mouseY + 14, 8, Math.max(8, height - h - 8));
+            Theme.surface(g, x, y, w, h, Theme.BACKGROUND, Theme.ACCENT);
+            for (int i = 0; i < lines.size(); i++) g.drawString(font, Objects.requireNonNull(lines.get(i)), x + 8, y + 7 + i * 11, Theme.TEXT, false);
+        }
     }
     @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
         scroll -= (int) Math.signum(vertical); refreshRows(); return true;
