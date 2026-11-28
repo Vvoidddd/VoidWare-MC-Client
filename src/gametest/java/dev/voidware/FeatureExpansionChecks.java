@@ -68,9 +68,10 @@ final class FeatureExpansionChecks {
                 if (player.hasEffect(MobEffects.LEVITATION) || !player.hasEffect(MobEffects.GLOWING)) throw new AssertionError("AntiLevitation changed the wrong effects");
                 if (((FoodDataAccessor) player.getFoodData()).voidware$exhaustion() != 0 || player.getFoodData().getFoodLevel() != 17)
                     throw new AssertionError("AntiHunger did not preserve hunger while clearing exhaustion");
-                player.getInventory().setItem(12, new ItemStack(Items.NETHERITE_HELMET));
             });
             context.runOnClient(mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(requireNonNull(mc.player))));
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst()
+                    .getInventory().setItem(12, new ItemStack(Items.NETHERITE_HELMET)));
             context.waitTicks(10);
             world.getServer().runOnServer(server -> {
                 if (!server.getPlayerList().getPlayers().getFirst().getItemBySlot(EquipmentSlot.HEAD).is(Items.DIAMOND_HELMET))

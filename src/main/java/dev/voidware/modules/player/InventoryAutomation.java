@@ -14,7 +14,8 @@ abstract class InventoryAutomation extends ServerModule {
                 && player.containerMenu == player.inventoryMenu && player.containerMenu.getCarried().isEmpty();
     }
     @Override protected final void update(ServerPlayer player) {
-        if (player.containerMenu != player.inventoryMenu || !player.containerMenu.getCarried().isEmpty() || player.isUsingItem()) return;
+        // A menu can open between the client tick and this queued server operation.
+        if (!shouldUpdate() || player.containerMenu != player.inventoryMenu || !player.containerMenu.getCarried().isEmpty() || player.isUsingItem()) return;
         if (player.tickCount % 5 == 0) {
             arrange(player);
             player.getInventory().setChanged();
