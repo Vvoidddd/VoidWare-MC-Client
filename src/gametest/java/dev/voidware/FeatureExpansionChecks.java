@@ -158,7 +158,7 @@ final class FeatureExpansionChecks {
                 boat.setPos(1.5, 80, -.5); player.level().addFreshEntity(boat);
             });
             context.runOnClient(mc -> enabled("auto_mount"));
-            context.waitTicks(15);
+            context.waitFor(mc -> mc.player != null && mc.player.isPassenger());
             world.getServer().runOnServer(server -> {
                 var player = server.getPlayerList().getPlayers().getFirst();
                 if (!player.isPassenger()) throw new AssertionError("AutoMount did not enter boat");
