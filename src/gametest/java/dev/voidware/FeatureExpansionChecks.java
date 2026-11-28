@@ -152,6 +152,9 @@ final class FeatureExpansionChecks {
                 var player = server.getPlayerList().getPlayers().getFirst();
                 if (player.level().getEntitiesOfClass(Sheep.class, player.getBoundingBox().inflate(4)).stream().noneMatch(Sheep::isSheared))
                     throw new AssertionError("AutoShear did not shear sheep");
+                // Shearing drops wool: a pickup into slot 0 would invalidate AutoMount's empty-hand precondition.
+                player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(8))
+                        .forEach(net.minecraft.world.entity.Entity::discard);
                 player.getInventory().setItem(0, ItemStack.EMPTY);
                 var boat = EntityType.OAK_BOAT.create(player.level(), EntitySpawnReason.COMMAND);
                 if (boat == null) throw new AssertionError("Boat creation failed");
