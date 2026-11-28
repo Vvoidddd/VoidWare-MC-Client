@@ -28,6 +28,8 @@ public final class GameplayModules {
         manager.register(new AutoRespawn());
         manager.register(new FastPlace());
         manager.register(new AutoTool());
+        manager.register(new InventoryCleaner());
+        manager.register(new AutoDisconnect());
         manager.register(new AutoWalk());
         manager.register(new ArmorAlert());
         manager.register(new RotationLock());

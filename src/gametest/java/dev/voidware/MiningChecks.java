@@ -1,5 +1,7 @@
 package dev.voidware;
 
+import static java.util.Objects.requireNonNull;
+
 import baritone.api.BaritoneAPI;
 import dev.voidware.modules.world.MineBot;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -33,9 +35,9 @@ final class MiningChecks {
             context.waitTicks(10);
             context.runOnClient(mc -> {
                 VoidWareClient.openGui();
-                mc.screen.children().stream().filter(w -> w instanceof net.minecraft.client.gui.components.EditBox)
+                requireNonNull(mc.screen).children().stream().filter(w -> w instanceof net.minecraft.client.gui.components.EditBox)
                         .map(w -> (net.minecraft.client.gui.components.EditBox) w).findFirst().orElseThrow().setValue("MineBot");
-                var button = mc.screen.children().stream().filter(w -> w instanceof dev.voidware.gui.Theme.Button b && b.getMessage().getString().equals("Settings"))
+                var button = requireNonNull(mc.screen).children().stream().filter(w -> w instanceof dev.voidware.gui.Theme.Button b && b.getMessage().getString().equals("Settings"))
                         .map(w -> (dev.voidware.gui.Theme.Button) w).findFirst().orElseThrow();
                 button.onClick(new net.minecraft.client.input.MouseButtonEvent(0, 0, new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
             });
@@ -45,8 +47,8 @@ final class MiningChecks {
             context.runOnClient(mc -> {
                 VoidWareClient.modules().disableAll();
                 // A server-side inventory edit does not synchronize the selected hotbar index.
-                mc.player.getInventory().setSelectedSlot(8);
-                mc.gameMode.tick();
+                requireNonNull(mc.player).getInventory().setSelectedSlot(8);
+                requireNonNull(mc.gameMode).tick();
                 if (MineBot.parseTargets("coal").length != 2) throw new AssertionError("Coal alias misses deepslate");
                 if (ClientCommands.execute("mine not_a_block") != 0) throw new AssertionError("Unknown block accepted");
                 if (ClientCommands.execute("mine bedrock") != 0) throw new AssertionError("Unbreakable target accepted");
@@ -56,8 +58,8 @@ final class MiningChecks {
                 catch (IllegalArgumentException expected) { }
                 if (ClientCommands.execute("mine coal") != 1 || !VoidWareClient.miner().running()) throw new AssertionError("Mining did not start");
             });
-            context.waitFor(mc -> mc.level.getBlockState(new BlockPos(10, 80, 0)).isAir()
-                    && mc.player.getInventory().contains(new ItemStack(Items.COAL)), 1000);
+            context.waitFor(mc -> requireNonNull(mc.level).getBlockState(new BlockPos(10, 80, 0)).isAir()
+                    && requireNonNull(mc.player).getInventory().contains(new ItemStack(Items.COAL)), 1000);
             context.runOnClient(mc -> {
                 VoidWareClient.miner().pause();
                 if (VoidWareClient.miner().running() || BaritoneAPI.getProvider().getPrimaryBaritone().getMineProcess().isActive()) throw new AssertionError("Pause left miner active");
@@ -75,9 +77,9 @@ final class MiningChecks {
             context.runOnClient(mc -> VoidWareClient.miner().beginSelection());
             context.getInput().holdShift();
             context.waitTicks(1);
-            context.runOnClient(mc -> select(mc, new BlockPos(3, 80, 3)));
+            context.runOnClient(mc -> select(requireNonNull(mc), new BlockPos(3, 80, 3)));
             context.waitTicks(1);
-            context.runOnClient(mc -> select(mc, new BlockPos(4, 81, 4)));
+            context.runOnClient(mc -> select(requireNonNull(mc), new BlockPos(4, 81, 4)));
             context.getInput().releaseShift();
             context.runOnClient(mc -> {
                 var miner = VoidWareClient.miner();
@@ -86,7 +88,7 @@ final class MiningChecks {
             });
             context.waitFor(mc -> {
                 for (int x = 3; x <= 4; x++) for (int y = 80; y <= 81; y++) for (int z = 3; z <= 4; z++)
-                    if (!mc.level.getBlockState(new BlockPos(x, y, z)).isAir()) return false;
+                    if (!requireNonNull(mc.level).getBlockState(new BlockPos(x, y, z)).isAir()) return false;
                 return true;
             }, 1000);
             context.runOnClient(mc -> VoidWareClient.miner().cancel());
@@ -98,7 +100,7 @@ final class MiningChecks {
             });
             context.waitTicks(5);
             context.runOnClient(mc -> VoidWareClient.miner().startMine("coal"));
-            context.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, 87, 0)).isAir(), 1000);
+            context.waitFor(mc -> requireNonNull(mc.level).getBlockState(new BlockPos(0, 87, 0)).isAir(), 1000);
             context.runOnClient(mc -> VoidWareClient.miner().pause());
             world.getServer().runOnServer(server -> {
                 var player = server.getPlayerList().getPlayers().getFirst();
@@ -131,7 +133,7 @@ final class MiningChecks {
         });
     }
     private static void select(net.minecraft.client.Minecraft mc, BlockPos pos) {
-        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(mc.player, mc.level,
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(requireNonNull(mc.player), requireNonNull(mc.level),
                 net.minecraft.world.InteractionHand.MAIN_HAND,
                 new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
         if (result != net.minecraft.world.InteractionResult.FAIL) throw new AssertionError("Selection did not consume Shift-right-click");

@@ -79,3 +79,14 @@ MineBot integrates the official Baritone 1.17.0 Fabric engine for Minecraft 1.21
 Runtime checks exercise Survival navigation to coal, collection, tool selection/durability, two-corner quarry clearing with an untouched outside marker, upward block placement to reach elevated ore, full-inventory and missing-tool pauses, cancellation and world-exit cleanup. UI and Shift-right-click callback checks cover the custom MineBot panel and selection consumption. The website's text settings now support and validate target block IDs.
 
 Limitations: private integrated worlds only; loaded/cached ore knowledge and exploration, not an instant whole-world scan. Route digging/building may change blocks outside the requested target. Quarry selection is capped at 256 per side / 1,000,000 blocks. Unbreakable or unreachable blocks may prevent completion. Broader mod compatibility and every terrain/liquid arrangement are not verified.
+
+## Utility update (2026-11-28)
+
+| Feature | Status | Evidence / limits |
+|---|---|---|
+| InventoryCleaner | Runtime checks passed | Empty-list no-op, open-inventory pause, hotbar/named-item protection, real item drops and item-count preservation; explicit item IDs only |
+| AutoTool settings | Runtime checks passed | Skips a faster nearly-broken pickaxe, selects the suitable hotbar tool, returns to previous slot, swaps an inventory tool through vanilla inventory interaction without item loss |
+| AutoDisconnect | Runtime checks passed | Real Absorption effect prevents early exit; removing it at low health saves and returns to the custom title; disables itself before exit |
+| Gametest editor diagnostics | Tested | All three gametest classes now included in ECJ nullability check; all 57 attached diagnostics resolved without disabling the check |
+
+The `/vw disconnect` command now uses Minecraft's complete disconnect path, also used by AutoDisconnect, rather than entering the saving-screen method directly. The browser demo includes the new modules and settings (56 modules total). These additions retain the existing private-world gameplay scope.

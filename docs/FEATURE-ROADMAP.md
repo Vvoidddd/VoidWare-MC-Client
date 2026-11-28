@@ -41,7 +41,7 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 | AutoAccept | Planned |
 | AutoArmor | Present — [source](../src/main/java/dev/voidware/modules/player/AutoArmor.java); private-world gameplay scope |
 | AutoCrystal | Planned |
-| AutoDisconnect | Planned |
+| AutoDisconnect | Present — [source](../src/main/java/dev/voidware/modules/player/AutoDisconnect.java); private-world scope |
 | AutoEXP | Present — [source](../src/main/java/dev/voidware/modules/player/AutoEXP.java); private-world gameplay scope |
 | AutoEat | Present — [source](../src/main/java/dev/voidware/modules/player/AutoEat.java) |
 | AutoFish | Present — [source](../src/main/java/dev/voidware/modules/player/AutoFish.java); private-world gameplay scope |
@@ -125,7 +125,7 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 | HotbarReplenish | Present — [source](../src/main/java/dev/voidware/modules/player/HotbarReplenish.java); private-world gameplay scope |
 | IceSpeed | Planned |
 | Ignite | Planned |
-| InventoryCleaner | Planned |
+| InventoryCleaner | Present — [source](../src/main/java/dev/voidware/modules/player/InventoryCleaner.java); private-world scope |
 | InventoryMove | Present — [source](../src/main/java/dev/voidware/modules/player/InventoryMove.java) |
 | Jesus | Present — [source](../src/main/java/dev/voidware/modules/movement/Jesus.java) |
 | LagDetector | Present — [source](../src/main/java/dev/voidware/modules/render/LagDetector.java); client display |

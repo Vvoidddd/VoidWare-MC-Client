@@ -18,7 +18,7 @@ No GitHub sign-in is required. The site includes a SHA-256 checksum and links to
 exact source commit and build checks for that download.
 
 [Try the interactive menu](https://vvoidddd.github.io/VoidWare-MC-Client/#menu-demo)
-before installing: browse all 54 modules, change settings, arrange HUD widgets, and
+before installing: browse all 56 modules, change settings, arrange HUD widgets, and
 save demo profiles in your browser. This previews the interface; it does not run
 Minecraft or change your installed client.
 
@@ -99,7 +99,7 @@ The full requested expansion is tracked in [FEATURE-ROADMAP.md](docs/FEATURE-ROA
 
 ## Ore mining and quarry selection
 
-Open **Right Shift → MineBot → Settings**. MineBot uses the bundled Baritone **1.17.0** engine for Minecraft **1.21.11**; no separate Baritone download is required. VoidWare now has **54 modules and 24 commands**.
+Open **Right Shift → MineBot → Settings**. MineBot uses the bundled Baritone **1.17.0** engine for Minecraft **1.21.11**; no separate Baritone download is required. VoidWare now has **56 modules and 24 commands**.
 
 ![MineBot ore and quarry controls](docs/screenshots/minebot.png)
 
@@ -122,3 +122,11 @@ GitHub Actions publishes the remapped runtime JAR as **VoidWare-Final-JAR**, and
 Install this updater-enabled build once. Afterward, VoidWare checks for newer tested main-branch builds on startup, downloads a compatible JAR in the background, and verifies its SHA-256 and build identity. Close Minecraft and wait a few seconds before reopening: a separate Java helper waits for the game process to exit, backs up the installed JAR as `.jar.previous`, then replaces it. It never changes worlds, profiles or other mods. Updates requiring different Minecraft/Fabric dependencies ask you to use the installer instead.
 
 Use `/vw updates` for status, `/vw updates check` to retry, `/vw updates off` to disable, or `/vw updates on` to enable. The disabled marker is `config/voidware/updates/disabled`. Network failures leave the installed JAR intact. Development runs and nonstandard mod locations do not auto-update. Diagnostics: `config/voidware/updates/last-update.log`. To roll back, close Minecraft, disable updates using the marker, and restore the `.jar.previous` file to its original JAR filename.
+
+### Utility update (Minecraft 1.21.11)
+
+- **InventoryCleaner**: enter comma-separated item IDs (for example `dirt,cobblestone`) in Settings. It drops one listed stack per update. The default empty list does nothing; hotbar, named items, enchanted items and damageable tools are protected by default. Pauses while a container is open. Dropped items are world entities and can be picked up again.
+- **AutoTool**: configurable minimum remaining durability, optional main-inventory tool swaps, and return to the previous hotbar slot after mining. Manual slot changes are respected. Inventory swaps exchange the tool with the selected slot; returning restores hotbar selection, not the inventory swap.
+- **AutoDisconnect**: saves and leaves your private world at a configurable health threshold (2 health = one heart), counting absorption. It disables itself before disconnecting. This cannot guarantee survival from a sudden lethal hit.
+
+Feature inspiration: [RusherHack AutoTool](https://rusherhack.org/features/modules/AutoTool.html) and [InventoryCleaner](https://rusherhack.org/features/modules/InventoryCleaner.html). Implementations are original and retain VoidWare's existing local-world scope.

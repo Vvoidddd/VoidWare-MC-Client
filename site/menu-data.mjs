@@ -1,5 +1,7 @@
 // Mirrors the module definitions in src/main/java/dev/voidware/modules.
 export const modules = [
+{"id":"inventory_cleaner","name":"InventoryCleaner","description":"Drop explicitly listed items, one stack at a time. Empty list does nothing; valuables are protected by default.","category":"Player","settings":[{"id":"items","name":"Drop item IDs (comma separated)","type":"String","value":"","maxLength":512},{"id":"hotbar","name":"Include hotbar","type":"Boolean","value":false},{"id":"protect","name":"Keep named, enchanted and damageable items","type":"Boolean","value":true}]},
+{"id":"auto_disconnect","name":"AutoDisconnect","description":"Save and leave a local world at low health. Includes absorption; disables itself before leaving.","category":"Player","settings":[{"id":"health","name":"Health threshold (2 = one heart)","type":"Integer","value":6,"min":1,"max":19}]},
   {"id":"mine_bot","name":"MineBot","description":"Find ores, walk, dig and build to reach them, or clear a two-corner quarry with automatic tools.","category":"World","settings":[{"id":"targets","name":"Blocks to mine","type":"String","value":"coal_ore,deepslate_coal_ore","maxLength":256},{"id":"place","name":"Place blocks for access","type":"Boolean","value":true}]},
   {
     "id": "attack_cooldown",
@@ -420,9 +422,9 @@ export const modules = [
 {
   "id": "auto_tool",
   "name": "AutoTool",
-  "description": "Select the fastest hotbar tool for the block you are mining.",
+  "description": "Select a suitable mining tool, protect durability and optionally use inventory tools or restore your previous slot.",
   "category": "Player",
-  "settings": []
+  "settings": [{"id":"inventory","name":"Use main inventory tools","type":"Boolean","value":false},{"id":"return","name":"Return to previous hotbar slot","type":"Boolean","value":true},{"id":"min_durability","name":"Minimum remaining durability","type":"Integer","value":10,"min":1,"max":500}]
 },
 {
   "id": "auto_walk",

@@ -74,9 +74,9 @@ test {
     doFirst { systemProperty 'voidware.testJar', tasks.remapJar.archiveFile.get().asFile.absolutePath }
 }
 tasks.register('nullabilityCheck', JavaExec) {
-    description = 'Check main and unit-test sources with the same JSpecify null analysis as the Java editor.'
+    description = 'Check main, unit-test and Minecraft-test sources with the same JSpecify null analysis as the Java editor.'
     group = 'verification'
-    dependsOn tasks.named('compileTestJava')
+    dependsOn tasks.named('compileTestJava'), tasks.named('compileGametestJava')
     classpath = configurations.nullabilityCompiler
     mainClass = 'org.eclipse.jdt.internal.compiler.batch.Main'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
@@ -86,8 +86,8 @@ tasks.register('nullabilityCheck', JavaExec) {
         def arguments = ['--release', '21', '-proc:none', '-encoding', 'UTF-8',
                          '-properties', file('config/eclipse/compiler.prefs').absolutePath,
                          '-failOnWarning', '-d', 'none', '-log', new File(report, 'diagnostics.xml').absolutePath,
-                         '-classpath', (sourceSets.main.compileClasspath + sourceSets.test.compileClasspath).asPath,
-                         file('src/main/java').absolutePath, file('src/test/java').absolutePath]
+                         '-classpath', (sourceSets.main.compileClasspath + sourceSets.test.compileClasspath + sourceSets.gametest.compileClasspath).asPath,
+                         file('src/main/java').absolutePath, file('src/test/java').absolutePath, file('src/gametest/java').absolutePath]
         // An argument file also handles long Windows classpaths and spaces in checkout paths.
         def argumentFile = new File(report, 'arguments.txt')
         argumentFile.setText(arguments.collect { '"' + it.replace('\\', '/').replace('"', '\\"') + '"' }.join('\n'), 'UTF-8')

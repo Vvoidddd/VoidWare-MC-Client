@@ -68,7 +68,7 @@ public final class ClientCommands {
                     var death = player.getLastDeathLocation().orElseThrow(() -> new IllegalArgumentException("No death location recorded"));
                     message(death.dimension().identifier() + "  " + death.pos().getX() + " " + death.pos().getY() + " " + death.pos().getZ());
                 }
-                case "disconnect" -> { VoidWareClient.save(); mc.disconnectWithSavingScreen(); }
+                case "disconnect" -> { VoidWareClient.save(); mc.disconnectFromWorld(Component.literal("VoidWare: disconnect")); }
                 case "shutdown" -> { VoidWareClient.save(); mc.stop(); }
                 case "send" -> {
                     var player = mc.player;

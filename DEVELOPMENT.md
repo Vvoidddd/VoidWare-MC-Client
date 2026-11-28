@@ -32,7 +32,7 @@ Both CI platforms run these checks. The DOM tests exercise controls and state;
 they do not replace visual browser checks. Demo profiles use a separate browser
 storage key and never modify Minecraft configuration.
 
-`./gradlew nullabilityCheck` checks main and unit-test sources using Eclipse ECJ 3.46.100 with the editor's JSpecify
+`./gradlew nullabilityCheck` checks main, unit-test and Minecraft-test sources using Eclipse ECJ 3.46.100 with the editor's JSpecify
 annotation analysis and fails on warnings. It is also part of `check` / `build`, so
 both CI platforms enforce it. Reports are under `build/reports/nullability`.
 Package defaults declare non-null contracts; optional Minecraft/lifecycle state uses
@@ -81,3 +81,5 @@ Minecraft 1.21.11 baseline is development-only; `-Strict` is the release assessm
 `processResources` stamps the GitHub run ID, commit and pinned dependencies into `voidware-build.properties`. `tools/build-site.py` publishes the installer bundle's actual mod JAR, a content-addressed copy, SHA-256 files and `update.json`; a mismatched run/commit aborts publication. `python tools/test-build-site.py` tests this gate with disposable payloads.
 
 `UpdateFilesTest` launches the updater helper from the final remapped JAR without Minecraft/Fabric on its subprocess classpath, waits for a disposable parent process, and verifies replacement, backup preservation and rejection of altered content. Updater source uses only the fixed HTTPS Pages origin; development runs never contact it. A changed dependency set requires the installer. Logs and staged updates live under `config/voidware/updates`.
+
+The ECJ check includes `src/gametest/java` and its Gradle classpath. Test fixtures validate nullable player, world, screen and module lookups explicitly. The named-item fixture uses an explicit `Component` type argument at a `@NullUnmarked` Mojang generic boundary; it does not suppress null warnings.
