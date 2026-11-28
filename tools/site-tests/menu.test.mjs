@@ -33,6 +33,10 @@ test('profile validation rejects unknown data and clamps numeric values', () => 
   assert.equal(restored.settings.fly.speed, .05); assert.equal(restored.settings.auto_clicker.cooldown, true);
   assert.equal(restored.settings.tracers.color, '#BD9CFF'); assert.equal(restored.hud[0].x, 0); assert.equal(restored.hud[0].scale, 2);
   assert.deepEqual(restoreProfile(null), freshState());
+  state.settings.mine_bot.targets = 'diamond_ore';
+  assert.equal(restoreProfile(state).settings.mine_bot.targets, 'diamond_ore');
+  state.settings.mine_bot.targets = 'x'.repeat(257);
+  assert.equal(restoreProfile(state).settings.mine_bot.targets, 'coal_ore,deepslate_coal_ore');
 });
 
 test('click through search, toggles, every settings panel, profiles, HUD, and keyboard controls', async () => {

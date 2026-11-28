@@ -19,6 +19,7 @@ export function restoreProfile(raw) {
     for (const s of m.settings) {
       const v = saved?.[s.id];
       if (s.type === 'Boolean' && typeof v === 'boolean' || s.type === 'Mode' && s.choices.includes(v) || s.type === 'Color' && /^#[a-f\d]{6}$/i.test(v)) next.settings[m.id][s.id] = v;
+      if (s.type === 'String' && typeof v === 'string' && v.length <= s.maxLength && !/[\x00-\x1f\x7f]/.test(v)) next.settings[m.id][s.id] = v;
       if (['Integer', 'Number'].includes(s.type) && typeof v === 'number' && Number.isFinite(v)) next.settings[m.id][s.id] = Math.max(s.min, Math.min(s.max, s.type === 'Integer' ? Math.round(v) : v));
     }
     if (typeof saved?.keybind === 'string' && /^[\w +\-]{1,30}$/.test(saved.keybind)) next.settings[m.id].keybind = saved.keybind;
@@ -124,7 +125,8 @@ if (typeof document !== 'undefined') {
       const value = state.settings[m.id][s.id]; let input;
       if (s.type === 'Mode') { input = el('select'); s.choices.forEach(choice => input.append(el('option', { value: choice }, choice))); input.value = value; }
       else {
-        input = el('input', { type: s.type === 'Boolean' ? 'checkbox' : s.type === 'Color' ? 'color' : 'range' });
+        input = el('input', { type: s.type === 'Boolean' ? 'checkbox' : s.type === 'Color' ? 'color' : s.type === 'String' ? 'text' : 'range' });
+        if (s.type === 'String') input.maxLength = s.maxLength;
         if (s.type === 'Boolean') input.checked = value;
         else { if (s.min !== undefined) { input.min = s.min; input.max = s.max; input.step = s.type === 'Integer' ? 1 : s.max <= .3 ? .01 : .1; } input.value = value; }
       }

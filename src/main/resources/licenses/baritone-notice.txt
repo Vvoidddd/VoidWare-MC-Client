@@ -1,0 +1,9 @@
+VoidWare bundles the unmodified Baritone Fabric API distribution 1.17.0 for Minecraft 1.21.11.
+Copyright leijurv, Brady and the Baritone contributors. Licensed LGPL-3.0.
+License: baritone-lgpl-3.0.txt alongside this notice.
+Corresponding source and build instructions: https://github.com/cabaletta/baritone/tree/v1.17.0
+Source archive: https://github.com/cabaletta/baritone/archive/refs/tags/v1.17.0.zip
+Binary: https://github.com/cabaletta/baritone/releases/download/v1.17.0/baritone-api-fabric-1.17.0.jar
+SHA-256: a1646893c2a6338ea6bf1a3bdecf2cd743ede61e31a4324bd79a82f3d03360f9
+Baritone includes nether-pathfinder 1.6 as a nested dependency; upstream notices are retained.
+Baritone is a separate nested Fabric mod, not merged into VoidWare classes.

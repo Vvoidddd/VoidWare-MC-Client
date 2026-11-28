@@ -14,7 +14,7 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.lit
 
 /** Local slash commands: Fabric consumes these instead of sending them to the server. */
 public final class ClientCommands {
-    private static final String HELP = "help modules toggle bind panic coords clear credits openfolder reload reset yaw pitch updates notify deathcoords disconnect shutdown hclip vclip connect send";
+    private static final String HELP = "help modules toggle bind panic coords clear credits openfolder reload reset yaw pitch updates notify deathcoords disconnect shutdown hclip vclip connect send mine quarry";
     private ClientCommands() { }
 
     public static void register() {
@@ -36,6 +36,27 @@ public final class ClientCommands {
         try {
             switch (parts[0].toLowerCase(Locale.ROOT)) {
                 case "help" -> message("/vw " + HELP.replace(" ", " | "));
+                case "mine" -> {
+                    var miner = VoidWareClient.miner();
+                    switch (arg.toLowerCase(Locale.ROOT)) {
+                        case "", "status" -> message(miner.status());
+                        case "pause" -> miner.pause();
+                        case "resume" -> miner.resume();
+                        case "cancel", "stop" -> miner.cancel();
+                        default -> miner.startMine(arg);
+                    }
+                }
+                case "quarry" -> {
+                    var miner = VoidWareClient.miner();
+                    switch (arg.toLowerCase(Locale.ROOT)) {
+                        case "select" -> miner.beginSelection();
+                        case "start" -> miner.startQuarry();
+                        case "pause" -> miner.pause();
+                        case "resume" -> miner.resume();
+                        case "cancel", "stop" -> miner.cancel();
+                        default -> message("/vw quarry select | start | pause | resume | cancel — " + miner.status());
+                    }
+                }
                 case "updates" -> message(java.util.Objects.requireNonNull(dev.voidware.update.AutoUpdater.command(arg)));
                 case "notify" -> {
                     if (arg.isBlank() || arg.length() > 256) throw new IllegalArgumentException("Usage: /vw notify <text up to 256 characters>");

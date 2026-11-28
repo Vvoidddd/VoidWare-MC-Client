@@ -1,5 +1,6 @@
 // Mirrors the module definitions in src/main/java/dev/voidware/modules.
 export const modules = [
+  {"id":"mine_bot","name":"MineBot","description":"Find ores, walk, dig and build to reach them, or clear a two-corner quarry with automatic tools.","category":"World","settings":[{"id":"targets","name":"Blocks to mine","type":"String","value":"coal_ore,deepslate_coal_ore","maxLength":256},{"id":"place","name":"Place blocks for access","type":"Boolean","value":true}]},
   {
     "id": "attack_cooldown",
     "name": "Attack Cooldown",

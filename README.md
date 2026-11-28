@@ -18,7 +18,7 @@ No GitHub sign-in is required. The site includes a SHA-256 checksum and links to
 exact source commit and build checks for that download.
 
 [Try the interactive menu](https://vvoidddd.github.io/VoidWare-MC-Client/#menu-demo)
-before installing: browse all 53 modules, change settings, arrange HUD widgets, and
+before installing: browse all 54 modules, change settings, arrange HUD widgets, and
 save demo profiles in your browser. This previews the interface; it does not run
 Minecraft or change your installed client.
 
@@ -96,6 +96,22 @@ Update 1 added AutoTool, AutoWalk, ArmorAlert, RotationLock and Zoom, plus 21 op
 Local commands use `/vw` (or `/voidware`): `help`, `modules`, `toggle <module>`, `bind <module_id> <key|NONE>`, `panic`, `coords`, `clear`, `credits`, `openfolder`, `reload`, `reset <module>`, `yaw <angle>`, `pitch <angle>`. For example: `/vw bind zoom C`. Commands are handled locally. AutoTool and AutoWalk retain the private-world gameplay scope.
 
 The full requested expansion is tracked in [FEATURE-ROADMAP.md](docs/FEATURE-ROADMAP.md). Planned entries are not shipped features.
+
+## Ore mining and quarry selection
+
+Open **Right Shift → MineBot → Settings**. MineBot uses the bundled Baritone **1.17.0** engine for Minecraft **1.21.11**; no separate Baritone download is required. VoidWare now has **54 modules and 24 commands**.
+
+![MineBot ore and quarry controls](docs/screenshots/minebot.png)
+
+- **Find coal:** enter `coal` and click **Start ore mining**, or run `/vw mine coal`. Ore names such as `iron`, `gold`, `diamond`, `copper`, `redstone`, `lapis` and `emerald` include their deepslate variants. Other blocks use exact IDs, such as `/vw mine minecraft:stone`; comma-separated IDs are supported.
+- **Clear an area:** click **Select quarry corners** (or `/vw quarry select`), then **Shift + right-click** two opposite block corners. An outline shows the inclusive area. Click **Start selected quarry** or run `/vw quarry start`. Selection clicks do not place blocks or open containers. Nothing is excavated until you start.
+- **Control a job:** use the panel's **Pause job**, **Resume job**, and **Cancel job**, or `/vw mine pause`, `/vw mine resume`, `/vw mine cancel`. `/vw mine status` reports progress; `/vw quarry` offers the same controls. `/vw panic` also stops it.
+
+Carry suitable tools and spare dirt, cobblestone, netherrack or stone. MineBot selects tools automatically, can move tools/blocks from your inventory to the hotbar, and consumes real durability and building blocks. **Place blocks** controls bridging and upward access; digging a route can remove blocks outside the ore/quarry target. Conflicting movement, mining and inventory automation is disabled when a job starts.
+
+Jobs run only in private single-player worlds. Opening a screen or losing focus pauses the job; closing the screen resumes it unless you explicitly paused it. Full inventory, unsuitable/near-broken tools, low health or lava contact require attention and an explicit resume. World/dimension changes, LAN publication, disabling MineBot and panic cancel jobs. Saved profiles never restart excavation. Quarry limits are 256 blocks per side and 1,000,000 blocks total. Bedrock, protected blocks and unreachable targets cannot be cleared. Ore search uses loaded/cached world data and exploration, not an instant scan of the entire world.
+
+Baritone is distributed unchanged as a nested LGPL-3.0 Fabric mod. [Source and build instructions](https://github.com/cabaletta/baritone/tree/v1.17.0) and license notices are included in the JAR. Use VoidWare's controls; the bundled engine's raw chat prefix is disabled so it cannot bypass the world/job controls.
 
 ## Final JAR and automatic updates
 

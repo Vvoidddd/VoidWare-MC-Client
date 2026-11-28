@@ -114,7 +114,8 @@ public final class ClickGuiScreen extends MenuScreen {
             var toggle = new Theme.Toggle(x + cardWidth - 41, y + 8, module.name(), module::enabled,
                     () -> { module.toggle(); save(); });
             var settings = new Theme.Button(x + cardWidth - (compact ? 62 : 70), y + (compact ? 25 : 53), compact ? 51 : 59, compact ? 15 : 21,
-                    "Settings", () -> minecraft.setScreen(new ModuleSettingsScreen(this, module, this::save)));
+                    "Settings", () -> minecraft.setScreen(module instanceof dev.voidware.modules.world.MineBot miner
+                            ? new MiningScreen(this, miner) : new ModuleSettingsScreen(this, module, this::save)));
             rows.add(addRenderableWidget(toggle)); rows.add(addRenderableWidget(settings));
         }
     }

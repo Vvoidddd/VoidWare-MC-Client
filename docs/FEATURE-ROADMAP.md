@@ -65,7 +65,7 @@ Requested 2026-11-27. Delivery is in successive tested updates; unchecked entrie
 | AutoWither | Planned |
 | Avoid | Planned |
 | Background | Planned |
-| Baritone | Planned |
+| Baritone | Present — bundled 1.17.0 for 1.21.11; MineBot ore search, routing, tool selection and quarry clearing in private worlds |
 | BaseFinder | Planned |
 | Blink | Planned |
 | BlockOutline | Planned |

@@ -5,6 +5,13 @@ plugins {
 
 repositories {
     mavenCentral()
+    maven { url = 'https://babbaj.github.io/maven/'; content { includeGroup 'dev.babbaj' } }
+    ivy {
+        url = 'https://github.com/cabaletta/baritone/releases/download'
+        patternLayout { artifact 'v[revision]/[artifact]-[revision].[ext]' }
+        metadataSources { artifact() }
+        content { includeModule 'baritone', 'baritone-api-fabric' }
+    }
     maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
 }
 
@@ -18,7 +25,7 @@ fabricApi {
     }
 }
 
-configurations { nullabilityCompiler }
+configurations { nullabilityCompiler; baritoneDistribution }
 
 dependencies {
     nullabilityCompiler 'org.eclipse.jdt:ecj:3.46.100'
@@ -27,6 +34,12 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    modImplementation 'baritone:baritone-api-fabric:1.17.0'
+    include 'baritone:baritone-api-fabric:1.17.0'
+    baritoneDistribution 'baritone:baritone-api-fabric:1.17.0'
+    // Loom's development classpath does not unpack Baritone's nested native library.
+    // The distributed JAR already carries it inside the pinned Baritone JAR.
+    runtimeOnly 'dev.babbaj:nether-pathfinder:1.6'
     modCompileOnly 'maven.modrinth:modmenu:17.0.1'
     modLocalRuntime 'maven.modrinth:modmenu:17.0.1'
     modLocalRuntime 'maven.modrinth:eXts2L7r:2.8.2+1.21.10'
@@ -39,6 +52,17 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
     withSourcesJar()
 }
+tasks.register('verifyBaritone') {
+    inputs.files(configurations.baritoneDistribution)
+    doLast {
+        def artifact = configurations.baritoneDistribution.singleFile
+        def hash = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()
+        if (hash != 'a1646893c2a6338ea6bf1a3bdecf2cd743ede61e31a4324bd79a82f3d03360f9') {
+            throw new GradleException('Baritone distribution checksum mismatch')
+        }
+    }
+}
+tasks.named('compileJava') { dependsOn tasks.named('verifyBaritone') }
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
     options.encoding = 'UTF-8'

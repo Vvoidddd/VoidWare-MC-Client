@@ -29,6 +29,8 @@ import static java.util.Objects.requireNonNull;
 public final class VoidWareClient implements ClientModInitializer {
     public static final Logger LOGGER = requireNonNull(LoggerFactory.getLogger("VoidWare"));
     private static final ModuleManager MODULES = new ModuleManager();
+    private static final MineBot MINER = new MineBot();
+    public static MineBot miner() { return MINER; }
     private static @Nullable ConfigManager config;
     private static @Nullable HudManager hud;
     private static @Nullable EntityESP entityEsp;
@@ -38,6 +40,7 @@ public final class VoidWareClient implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         GameplayModules.register(MODULES);
+        MODULES.register(MINER);
         ClientCommands.register();
         MODULES.register(new Nuker());
         MODULES.register(new VeinMiner());

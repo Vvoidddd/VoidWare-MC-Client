@@ -71,3 +71,11 @@ Test Xray enable/disable chunk rebuilds and shader/resource-pack compatibility s
 | Website catalog and interactive demo | Tested | All 53 module IDs/settings match Java source; search, category counts, toggles, settings, profiles, HUD and keyboard controls exercised in DOM tests |
 
 `./gradlew build runClientGameTest` and `npm test` in `tools/site-tests` cover this batch. This is not a claim that all requested features or all possible defects are resolved.
+
+## MineBot mining and quarry update
+
+MineBot integrates the official Baritone 1.17.0 Fabric engine for Minecraft 1.21.11. The final JAR embeds the hash-pinned engine and its native dependency; a packaging test checks the actual downloadable JAR, independent of the development classpath.
+
+Runtime checks exercise Survival navigation to coal, collection, tool selection/durability, two-corner quarry clearing with an untouched outside marker, upward block placement to reach elevated ore, full-inventory and missing-tool pauses, cancellation and world-exit cleanup. UI and Shift-right-click callback checks cover the custom MineBot panel and selection consumption. The website's text settings now support and validate target block IDs.
+
+Limitations: private integrated worlds only; loaded/cached ore knowledge and exploration, not an instant whole-world scan. Route digging/building may change blocks outside the requested target. Quarry selection is capped at 256 per side / 1,000,000 blocks. Unbreakable or unreachable blocks may prevent completion. Broader mod compatibility and every terrain/liquid arrangement are not verified.

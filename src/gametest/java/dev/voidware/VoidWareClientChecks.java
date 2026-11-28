@@ -178,6 +178,7 @@ public final class VoidWareClientChecks implements FabricClientGameTest {
             });
         }
         FeatureExpansionChecks.run(context);
+        MiningChecks.run(context);
     }
 
     private static void assertControlsVisible(ClientGameTestContext context) {
