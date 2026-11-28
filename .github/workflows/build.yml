@@ -34,6 +34,8 @@ jobs:
       - name: Build, test, and analyze
         shell: bash
         run: bash ./gradlew build dependencyInventory --no-daemon
+      - name: Test JAR and update manifest publication
+        run: python tools/test-build-site.py
       - name: Test actual Minecraft menu and local world
         if: runner.os == 'Linux'
         env:

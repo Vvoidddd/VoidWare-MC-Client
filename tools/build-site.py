@@ -1,10 +1,12 @@
 """Package the static site with the tested installer; reject missing or corrupt downloads."""
 import hashlib
+import json
 from html.parser import HTMLParser
 import os
 from pathlib import Path
 import re
 import shutil
+import zipfile
 
 root = Path(__file__).resolve().parents[1]
 output = root / 'build/site'
@@ -26,6 +28,21 @@ run = os.environ.get('GITHUB_RUN_ID', '')
 if run and not run.isdigit():
     raise ValueError('Invalid run ID')
 run_url = 'https://github.com/Vvoidddd/VoidWare-MC-Client/actions' + ('/runs/' + run if run else '')
+jar = root / 'build/installer/bundle/voidware.jar'
+with zipfile.ZipFile(jar) as archive:
+    build = dict(line.split('=', 1) for line in archive.read('voidware-build.properties').decode().splitlines() if '=' in line)
+    metadata = json.loads(archive.read('fabric.mod.json'))
+if metadata['id'] != 'voidware' or (run and (build['build'] != run or build['revision'] != sha)):
+    raise ValueError('JAR does not belong to this verified build')
+digest = hashlib.sha256(jar.read_bytes()).hexdigest()
+immutable = 'voidware-' + digest + '.jar'
+for name in ('voidware.jar', immutable):
+    shutil.copy2(jar, downloads / name)
+    (downloads / (name + '.sha256')).write_text(digest + '  ' + name + '\n', encoding='utf-8')
+manifest = dict(build=int(build['build']), revision=build['revision'], minecraft=build['minecraft'],
+                loader=build['loader'], api=build['api'], sha256=digest, size=jar.stat().st_size,
+                url='https://vvoidddd.github.io/VoidWare-MC-Client/downloads/' + immutable)
+(output / 'update.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 page = output / 'index.html'
 html = page.read_text(encoding='utf-8').replace('__BUILD_SHA__', sha).replace('__BUILD_SHORT__', sha[:7]).replace('__RUN_URL__', run_url)
 page.write_text(html, encoding='utf-8')

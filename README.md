@@ -91,3 +91,13 @@ Update 1 adds AutoTool, AutoWalk, ArmorAlert, RotationLock and Zoom, plus 21 opt
 Local commands use `/vw` (or `/voidware`): `help`, `modules`, `toggle <module>`, `bind <module_id> <key|NONE>`, `panic`, `coords`, `clear`, `credits`, `openfolder`, `reload`, `reset <module>`, `yaw <angle>`, `pitch <angle>`. For example: `/vw bind zoom C`. Commands are handled locally. AutoTool and AutoWalk retain the private-world gameplay scope.
 
 The full requested expansion is tracked in [FEATURE-ROADMAP.md](docs/FEATURE-ROADMAP.md). Planned entries are not shipped features.
+
+## Final JAR and automatic updates
+
+[Download the final mod JAR](https://vvoidddd.github.io/VoidWare-MC-Client/downloads/voidware.jar) · [SHA-256](https://vvoidddd.github.io/VoidWare-MC-Client/downloads/voidware.jar.sha256)
+
+GitHub Actions publishes the remapped runtime JAR as **VoidWare-Final-JAR**, and the successful main-branch deployment publishes the same JAR and `update.json` on Pages. The JAR still requires Fabric Loader and Fabric API; use the installer for a complete setup. This remains a development build, not a stable release.
+
+Install this updater-enabled build once. Afterward, VoidWare checks for newer tested main-branch builds on startup, downloads a compatible JAR in the background, and verifies its SHA-256 and build identity. Close Minecraft and wait a few seconds before reopening: a separate Java helper waits for the game process to exit, backs up the installed JAR as `.jar.previous`, then replaces it. It never changes worlds, profiles or other mods. Updates requiring different Minecraft/Fabric dependencies ask you to use the installer instead.
+
+Use `/vw updates` for status, `/vw updates check` to retry, `/vw updates off` to disable, or `/vw updates on` to enable. The disabled marker is `config/voidware/updates/disabled`. Network failures leave the installed JAR intact. Development runs and nonstandard mod locations do not auto-update. Diagnostics: `config/voidware/updates/last-update.log`. To roll back, close Minecraft, disable updates using the marker, and restore the `.jar.previous` file to its original JAR filename.

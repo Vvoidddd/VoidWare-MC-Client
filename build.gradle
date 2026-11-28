@@ -44,7 +44,11 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
 }
-test { useJUnitPlatform() }
+test {
+    useJUnitPlatform()
+    dependsOn tasks.named('remapJar')
+    doFirst { systemProperty 'voidware.testJar', tasks.remapJar.archiveFile.get().asFile.absolutePath }
+}
 tasks.register('nullabilityCheck', JavaExec) {
     description = 'Check main sources with the same JSpecify null analysis as the Java editor.'
     group = 'verification'
@@ -74,7 +78,13 @@ pmd {
 }
 processResources {
     inputs.property 'version', project.version
+    inputs.property 'buildId', System.getenv('GITHUB_RUN_ID') ?: '0'
+    inputs.property 'revision', System.getenv('GITHUB_SHA') ?: 'local'
     filesMatching('fabric.mod.json') { expand version: project.version }
+    filesMatching('voidware-build.properties') {
+        expand buildId: System.getenv('GITHUB_RUN_ID') ?: '0', revision: System.getenv('GITHUB_SHA') ?: 'local',
+                minecraft: minecraft_version, loader: loader_version, api: fabric_api_version
+    }
 }
 
 tasks.register('checksumJar') {

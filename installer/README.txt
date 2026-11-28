@@ -41,3 +41,9 @@ https://github.com/FabricMC/fabric
 https://github.com/TerraformersMC/ModMenu
 https://github.com/Patbox/TextPlaceholderAPI
 https://github.com/adoptium/temurin21-binaries
+
+Automatic updates: this build checks for newer tested VoidWare JARs at startup.
+When an update is ready, close Minecraft and wait a few seconds before reopening.
+The updater preserves a .jar.previous backup. Use /vw updates for status,
+/vw updates off to disable, or /vw updates on to enable.
+Updates requiring different Minecraft/Fabric dependencies need a new installer.

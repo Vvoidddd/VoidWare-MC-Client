@@ -67,3 +67,9 @@ Minecraft 1.21.11 baseline is development-only; `-Strict` is the release assessm
 ## Expansion regression checks
 
 `./gradlew build runClientGameTest` checks independent menu scaling, two-column navigation at high Minecraft GUI scale, transformed toggle clicks, AutoTool selection, command validation, AutoWalk cleanup and RotationLock in a disposable world. `npm test` in `tools/site-tests` checks the matching browser catalog and controls. The full staged feature list is in `docs/FEATURE-ROADMAP.md`; only present features belong in the interactive catalog.
+
+## Automatic update publication
+
+`processResources` stamps the GitHub run ID, commit and pinned dependencies into `voidware-build.properties`. `tools/build-site.py` publishes the installer bundle's actual mod JAR, a content-addressed copy, SHA-256 files and `update.json`; a mismatched run/commit aborts publication. `python tools/test-build-site.py` tests this gate with disposable payloads.
+
+`UpdateFilesTest` launches the updater helper from the final remapped JAR without Minecraft/Fabric on its subprocess classpath, waits for a disposable parent process, and verifies replacement, backup preservation and rejection of altered content. Updater source uses only the fixed HTTPS Pages origin; development runs never contact it. A changed dependency set requires the installer. Logs and staged updates live under `config/voidware/updates`.

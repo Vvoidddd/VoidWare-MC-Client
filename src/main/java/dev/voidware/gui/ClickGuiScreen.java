@@ -183,7 +183,8 @@ public final class ClickGuiScreen extends MenuScreen {
             g.fill(left + panelWidth - 8, thumbY, left + panelWidth - 6, thumbY + thumbHeight, Theme.ACCENT);
         }
         Theme.text(g, "RSHIFT / ESC", left + 15, top + panelHeight - 16, Theme.MUTED, sidebar - 25);
-        String status = error.isEmpty() ? hud.context().status() + "  ·  " + config.currentProfile() : error;
+        String status = error.isEmpty() ? hud.context().status() + "  ·  " + config.currentProfile()
+                + "  ·  " + dev.voidware.update.AutoUpdater.status() : error;
         Theme.text(g, status, contentX, top + panelHeight - 18, error.isEmpty() ? Theme.MUTED : 0xFFFFA9BD, contentWidth);
         renderWidgets(g, mouseX, mouseY, delta);
         if (!tooltip.isEmpty()) {

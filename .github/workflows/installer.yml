@@ -28,6 +28,15 @@ jobs:
           $jar = @(Get-ChildItem build/libs/*.jar | Where-Object Name -NotMatch '-sources\.jar$')
           if ($jar.Count -ne 1) { throw 'Expected exactly one remapped mod JAR.' }
           ./installer/build.ps1 -ModJar $jar[0].FullName
+      - name: Publish final remapped JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoidWare-Final-JAR
+          if-no-files-found: error
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+            build/libs/*.jar.sha256
       - name: Verify real Fabric installation in disposable launcher
         shell: powershell
         run: ./installer/test.ps1

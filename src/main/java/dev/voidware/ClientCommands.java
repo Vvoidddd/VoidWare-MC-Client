@@ -14,7 +14,7 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.lit
 
 /** Local slash commands: Fabric consumes these instead of sending them to the server. */
 public final class ClientCommands {
-    private static final String HELP = "help modules toggle bind panic coords clear credits openfolder reload reset yaw pitch";
+    private static final String HELP = "help modules toggle bind panic coords clear credits openfolder reload reset yaw pitch updates";
     private ClientCommands() { }
 
     public static void register() {
@@ -36,6 +36,7 @@ public final class ClientCommands {
         try {
             switch (parts[0].toLowerCase(Locale.ROOT)) {
                 case "help" -> message("/vw " + HELP.replace(" ", " | "));
+                case "updates" -> message(java.util.Objects.requireNonNull(dev.voidware.update.AutoUpdater.command(arg)));
                 case "modules" -> message(Objects.requireNonNull(String.join(", ", VoidWareClient.modules().modules().stream().map(m -> m.id() + (m.enabled() ? " [on]" : "")).toList())));
                 case "toggle" -> { var module = module(arg); module.toggle(); VoidWareClient.save(); message(module.name() + (module.enabled() ? " enabled" : " disabled")); }
                 case "bind" -> {

@@ -75,7 +75,9 @@ public final class VoidWareClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             save();
             MODULES.disableAll();
+            dev.voidware.update.AutoUpdater.shutdown();
         });
+        dev.voidware.update.AutoUpdater.check();
         LOGGER.info("VoidWare initialized: {} modules; gameplay requires a private integrated world", MODULES.modules().size());
     }
 
@@ -98,6 +100,7 @@ public final class VoidWareClient implements ClientModInitializer {
         }
         MODULES.tick(new WorldContext(client.player != null && client.level != null, LocalWorld.allowed(client)));
         if (hud != null) hud.tick();
+        dev.voidware.update.AutoUpdater.tick();
         ticks++;
         if (ticks % 100 == 0) save();
     }
