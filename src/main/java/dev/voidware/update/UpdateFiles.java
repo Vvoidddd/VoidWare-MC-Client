@@ -57,7 +57,11 @@ public final class UpdateFiles {
         if (parent.isPresent()) parent.get().onExit().get(120, TimeUnit.SECONDS);
         IOException last = null;
         for (int attempt = 0; attempt < 20; attempt++) {
-            try { apply(Path.of(args[1]), Path.of(args[2]), args[3], args[4]); return; }
+            try {
+                apply(Path.of(args[1]), Path.of(args[2]), args[3], args[4]);
+                Path.of(args[2]).toFile().deleteOnExit();
+                return;
+            }
             catch (IOException exception) { last = exception; Thread.sleep(500); }
         }
         throw last == null ? new IOException("Update failed") : last;

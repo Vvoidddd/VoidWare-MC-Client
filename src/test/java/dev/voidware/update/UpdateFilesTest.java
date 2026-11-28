@@ -66,6 +66,7 @@ class UpdateFilesTest {
             assertTrue(helper.waitFor(20, TimeUnit.SECONDS));
             assertEquals(0, helper.exitValue(), Files.readString(root.resolve("helper.log")));
             assertEquals("new", Files.readString(target));
+            assertFalse(Files.exists(next), "Completed update must remove its staged download");
         } finally { parent.destroyForcibly(); helper.destroyForcibly(); }
     }
 
